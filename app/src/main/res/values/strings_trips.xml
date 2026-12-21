@@ -12,4 +12,9 @@
     <string name="rate_thanks">Thanks for rating.</string>
     <string name="rate_failed">Could not save your rating.</string>
     <string name="dash_history">Trip history</string>
+    <string name="pay_unavailable">Payments are not available right now.</string>
+    <string name="pay_token_failed">Could not reach the payment server.</string>
+    <string name="pay_success">Payment successful. Your trip is saved.</string>
+    <string name="pay_declined">Your payment was declined.</string>
+    <string name="pay_failed">Payment failed. You were not charged.</string>
 </resources>

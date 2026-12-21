@@ -1,1 +1,73 @@
 # To-Ride
+
+Android app for renting and lending bikes. A rider opens the map, picks a nearby lender, chooses how many hours, pays, and later rates the trip. A lender goes online from the Lend screen so they show up on the rider's map.
+
+Java, Material 3 (light and dark), Firebase Auth, Realtime Database and Storage, Google Maps, Braintree Drop-in.
+
+## What is in the repo
+
+| Path | What |
+|---|---|
+| `app/` | The Android app (`com.example.registration`, minSdk 24, target 36) |
+| `server/` | Payment server: prices a rental, charges Braintree, records the trip. See [server/README.md](server/README.md) |
+| `firebase/` | Realtime Database and Storage rules, plus emulator tests |
+| `docs/SECURITY_PLAN.md` | Security notes |
+
+## Screens
+
+Login and Register (with phone verification) lead to the Dashboard: **Rent a bike**, **Lend a bike**, **Trip history** and **My profile**. Renting goes Map, Hours, Payment. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars.
+
+## Set up the app
+
+You need Android Studio (or a JDK 17 and the Android SDK) and an emulator or device.
+
+1. **Firebase:** add an Android app with package `com.example.registration` in the Firebase console and download `google-services.json` into `app/`. It is gitignored. Enable Email/Password sign-in, Realtime Database and Storage. Phone sign-in needs the Blaze plan for real SMS; for testing, add a fictitious number and code under Authentication, Sign-in method, Phone.
+2. **`local.properties`** (gitignored, in the repo root), next to `sdk.dir`:
+
+   ```
+   MAPS_API_KEY=your-google-maps-key
+   # optional: payment server for release builds (must be https://)
+   PAYMENT_BASE_URL_RELEASE=https://your-payment-server
+   # optional: override the debug server (default http://10.0.2.2:3000, the emulator's host)
+   PAYMENT_BASE_URL=http://10.0.2.2:3000
+   ```
+
+   Restrict the Maps key in Google Cloud to package `com.example.registration`, your SHA-1 fingerprints, and the Maps SDK for Android.
+3. **Deploy the rules** from `firebase/`:
+
+   ```
+   npx firebase deploy --only database,storage --project <your-project-id>
+   ```
+4. **Run:** open the project in Android Studio, or `./gradlew installDebug`.
+
+Payments need the server running with your Braintree sandbox keys; see [server/README.md](server/README.md). Without it, Billing shows "Payments are not available right now".
+
+## Test
+
+```
+./gradlew testDebugUnitTest lintDebug
+```
+
+Rules tests run against the Firebase emulator and cover Users, Listings, Trips and Storage:
+
+```
+cd firebase
+npm install
+npm test
+```
+
+Payment server tests: `cd server && npm install && npm test`.
+
+## Data and rules
+
+- `Users/<uid>`: name, email, phone. Owner only.
+- `Listings/<uid>`: approximate lender area (latitude and longitude rounded to about 1 km). Any signed-in user can read; only the owner writes. No name, phone or exact address.
+- `Trips/<id>`: renter, lender, hours, amount, time. Written only by the payment server; the renter reads their own and sets the rating once.
+- Storage: profile photos are owner only; a bike photo is readable by signed-in users, writable by the owner, images under 5 MB.
+
+## Before production
+
+- Delete the test account, its `Users` and `Listings` records, the `Trips/seed*` records and the test phone number.
+- Use Braintree production keys on the server, and serve it over HTTPS.
+- Add an idempotency key to checkout and rate limiting to the server.
+- Use the release build with a real signing key. Release builds refuse a non-HTTPS payment server.

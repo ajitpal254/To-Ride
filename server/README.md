@@ -1,0 +1,29 @@
+# ToRide payment server
+
+Small Express app the Android app calls to pay for a rental.
+
+- `GET /token` returns a Braintree client token for the Drop-in UI.
+- `POST /checkout` `{nonce, hours, lender}` prices the rental server-side (`src/price.js`, same formula as `UserTime.price()`), charges Braintree, then writes `Trips/<id>` with the Firebase Admin SDK.
+- Every call needs `Authorization: Bearer <Firebase ID token>`. The renter is the token's uid; the amount the app shows is never trusted.
+
+The database rules (`firebase/database.rules.json`) let clients read and rate their own trips but not create them, so deploy the rules together with this server.
+
+## Run locally
+
+```
+cd server
+npm install
+npm test
+```
+
+To start it, set the env vars in `.env.example` (Braintree sandbox keys, Firebase service account JSON, database URL), then `npm start`. The debug app reaches it at `http://10.0.2.2:3000` from the emulator.
+
+## Deploy
+
+Any Node 20+ host works (Render, Fly, Cloud Run, ...): build `npm install`, start `npm start`, set the env vars as secrets, and serve it over HTTPS. Then set `PAYMENT_BASE_URL_RELEASE=https://your-host` in `local.properties` before building the release app. Without it, payments are disabled in release builds.
+
+## Known limits
+
+- No idempotency key: a retried request can charge twice. Add one before real money.
+- No rate limiting.
+- If the charge succeeds but the trip write fails, the response carries the Braintree `transactionId` and the error is logged so it can be reconciled by hand.

@@ -1,5 +1,6 @@
 package com.example.registration;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -15,25 +16,28 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.braintreepayments.api.ClientTokenProvider;
 import com.braintreepayments.api.DropInClient;
 import com.braintreepayments.api.DropInListener;
 import com.braintreepayments.api.DropInResult;
-
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.FirebaseDatabase;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
+/**
+ * Pays for a rental. The server prices it from the hours, charges Braintree and records the trip,
+ * so the amount shown here is display only and never sent.
+ */
 public class BillingActivity extends AppCompatActivity {
-
-    // shortcut: 10.0.2.2 is the emulator's host loopback over cleartext HTTP; use an HTTPS server before a device/release build
-    public final String get_token = "http://10.0.2.2/braintree/main.php";
-    public final String send_payment_details = "http://10.0.2.2/braintree/checkout.php";
 
     DropInClient dropInClient;
     RequestQueue queue;
@@ -42,6 +46,9 @@ public class BillingActivity extends AppCompatActivity {
     EditText etAmount;
     LinearLayout llHolder;
 
+    private int hours;
+    private String lender;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -49,23 +56,37 @@ public class BillingActivity extends AppCompatActivity {
         llHolder = findViewById(R.id.llHolder);
         etAmount = findViewById(R.id.etPrice);
         btnPay = findViewById(R.id.btnPay);
+
+        hours = getIntent().getIntExtra("hours", 0);
+        lender = getIntent().getStringExtra("lender");
+        if (hours == 0 || lender == null || !serverConfigured()) {
+            Toast.makeText(this, R.string.pay_unavailable, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        etAmount.setEnabled(false);
         queue = Volley.newRequestQueue(this);
 
         // DropInClient must be created in onCreate: it registers for activity results.
-        // The token is fetched from the server when the client needs it.
-        ClientTokenProvider tokenProvider = callback -> queue.add(new StringRequest(Request.Method.GET, get_token,
-                callback::onSuccess,
-                error -> {
-                    Toast.makeText(BillingActivity.this, "Failed to get token: " + error, Toast.LENGTH_LONG).show();
-                    callback.onFailure(error);
-                }));
+        // The Braintree client token comes from our server, which needs the user's Firebase ID token.
+        ClientTokenProvider tokenProvider = callback -> withIdToken(idToken ->
+                        queue.add(new StringRequest(Request.Method.GET, BuildConfig.PAYMENT_BASE_URL + "/token",
+                                callback::onSuccess,
+                                error -> {
+                                    Toast.makeText(this, R.string.pay_token_failed, Toast.LENGTH_LONG).show();
+                                    callback.onFailure(error);
+                                }) {
+                            @Override
+                            public Map<String, String> getHeaders() {
+                                return bearer(idToken);
+                            }
+                        }),
+                () -> callback.onFailure(new Exception("not signed in")));
         dropInClient = new DropInClient(this, tokenProvider);
         dropInClient.setListener(new DropInListener() {
             @Override
             public void onDropInSuccess(@NonNull DropInResult result) {
-                String nonce = result.getPaymentMethodNonce().getString();
-                
-                sendPaymentDetails(etAmount.getText().toString(), nonce);
+                checkout(result.getPaymentMethodNonce().getString());
             }
 
             @Override
@@ -76,60 +97,69 @@ public class BillingActivity extends AppCompatActivity {
         });
 
         llHolder.setVisibility(View.VISIBLE);
-        btnPay.setOnClickListener(v -> {
-            if (etAmount.getText().toString().isEmpty()) {
-                Toast.makeText(this, "Please enter a valid amount.", Toast.LENGTH_SHORT).show();
-            } else {
-                dropInClient.launchDropIn();
-            }
-        });
+        btnPay.setOnClickListener(v -> dropInClient.launchDropIn());
+    }
+
+    /** Release builds must use HTTPS; debug may use the emulator's cleartext loopback. */
+    private static boolean serverConfigured() {
+        String url = BuildConfig.PAYMENT_BASE_URL;
+        return !url.isEmpty() && (BuildConfig.DEBUG || url.startsWith("https://"));
     }
 
     @Override
     protected void onStart() {
         String dataIntent = getIntent().getStringExtra("title");
-        etAmount.setText(dataIntent);
-        Toast.makeText(BillingActivity.this, "Your  Bill " + dataIntent, Toast.LENGTH_SHORT).show();
+        if (etAmount != null) etAmount.setText(dataIntent);
         super.onStart();
     }
 
-    /** Saves the paid rental so it shows in Trip history. Skipped when the lender or hours are unknown. */
-    private void recordTrip(String amount) {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        String lender = getIntent().getStringExtra("lender");
-        int hours = getIntent().getIntExtra("hours", 0);
-        if (user == null || lender == null || hours == 0) return;
-        try {
-            FirebaseDatabase.getInstance().getReference("Trips").push()
-                    .setValue(Trips.newTrip(user.getUid(), lender, hours, Double.parseDouble(amount)));
-        } catch (NumberFormatException e) {
-            Log.d("mylog", "Trip not saved, bad amount: " + amount);
-        }
+    private static Map<String, String> bearer(String idToken) {
+        Map<String, String> h = new HashMap<>();
+        h.put("Authorization", "Bearer " + idToken);
+        return h;
     }
 
-    private void sendPaymentDetails(String amount, String nonce) {
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, send_payment_details,
-                response -> {
-                    boolean ok = response.contains("Successful");
-                    Toast.makeText(this, ok ? "Transaction successful" : "Transaction failed", Toast.LENGTH_LONG).show();
-                    if (ok) recordTrip(amount);
-                },
-                error -> Log.d("mylog", "Volley error : " + error)) {
-            @Override
-            protected Map<String, String> getParams() {
-                Map<String, String> params = new HashMap<>();
-                params.put("amount", amount);
-                params.put("nonce", nonce);
-                return params;
-            }
+    private void withIdToken(Consumer<String> then, Runnable notSignedIn) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            notSignedIn.run();
+            return;
+        }
+        user.getIdToken(false)
+                .addOnSuccessListener(r -> then.accept(r.getToken()))
+                .addOnFailureListener(e -> notSignedIn.run());
+    }
 
+    private void checkout(String nonce) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("nonce", nonce);
+            body.put("hours", hours);
+            body.put("lender", lender);
+        } catch (JSONException e) {
+            return;
+        }
+        btnPay.setEnabled(false); // no double charge while a request is in flight
+        withIdToken(idToken -> queue.add(new JsonObjectRequest(Request.Method.POST,
+                BuildConfig.PAYMENT_BASE_URL + "/checkout", body,
+                response -> {
+                    Toast.makeText(this, R.string.pay_success, Toast.LENGTH_LONG).show();
+                    startActivity(new Intent(this, TripHistory.class));
+                    finish();
+                },
+                error -> {
+                    btnPay.setEnabled(true);
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : 0;
+                    Log.d("mylog", "Checkout error " + code + ": " + error);
+                    Toast.makeText(this, code == 402 ? R.string.pay_declined : R.string.pay_failed, Toast.LENGTH_LONG).show();
+                }) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Content-Type", "application/x-www-form-urlencoded");
-                return headers;
+                return bearer(idToken);
             }
-        };
-        queue.add(stringRequest);
+        }), () -> {
+            btnPay.setEnabled(true);
+            Toast.makeText(this, R.string.pay_failed, Toast.LENGTH_LONG).show();
+        });
     }
 }
