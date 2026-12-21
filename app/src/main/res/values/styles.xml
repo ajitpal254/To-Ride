@@ -10,6 +10,8 @@
         <item name="colorOnSurface">@color/onSurface</item>
         <item name="colorOutline">@color/outline</item>
         <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="materialButtonStyle">@style/Widget.ToRide.Button</item>
     </style>
 
