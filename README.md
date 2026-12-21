@@ -15,7 +15,7 @@ Java, Material 3 (light and dark), Firebase Auth, Realtime Database and Storage,
 
 ## Screens
 
-Login and Register (with phone verification) lead to the Dashboard: **Rent a bike**, **Lend a bike**, **Trip history** and **My profile**. Renting goes Map, Hours, Payment. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars, or report a problem with it.
+Login and Register (with phone verification) lead to the Dashboard: **Rent a bike**, **Lend a bike**, **Trip history**, **SOS** and **My profile**. Renting goes Map, Hours, Payment. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars, or report a problem with it.
 
 ## Set up the app
 
@@ -41,6 +41,8 @@ You need Android Studio (or a JDK 17 and the Android SDK) and an emulator or dev
 4. **Run:** open the project in Android Studio, or `./gradlew installDebug`.
 
 Payments need the server running with your Braintree sandbox keys; see [server/README.md](server/README.md). Without it, Billing shows "Payments are not available right now".
+
+SOS opens the phone dialer with the local emergency number filled in (you press call yourself) and can share your exact location as a maps link through the share sheet. It asks for location permission only when you tap Share, sends nothing to our servers, and needs no extra setup.
 
 ## Test
 

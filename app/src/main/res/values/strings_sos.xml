@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_title">Need help?</string>
+    <string name="sos_subtitle">Call emergency services, or send your location to someone you trust.</string>
+    <string name="sos_call">Call %1$s</string>
+    <string name="sos_share">Share my location</string>
+    <string name="sos_share_title">Send my location with</string>
+    <string name="sos_locating">Finding your location…</string>
+    <string name="sos_no_dialer">No phone app found. Dial your local emergency number.</string>
+    <string name="dash_sos">SOS</string>
+</resources>
