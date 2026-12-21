@@ -1,100 +1,62 @@
 package com.example.registration;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-import com.google.firebase.storage.FileDownloadTask;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-import com.google.firebase.storage.UploadTask;
 import com.squareup.picasso.Picasso;
-
-import java.io.File;
-import java.io.IOException;
 
 public class BikeDetail extends AppCompatActivity {
 
-    TextView markertxt,txtname,txtphone;
-    ImageView userimg, bikepic;
-    private StorageReference StorageReference;
-    private StorageReference bikeStorageReference;
-    FirebaseAuth fauth;
-    FirebaseDatabase rootnode;
-    DatabaseReference reference;
+    private ImageView userImage;
+    private ImageView bikeImage;
+    private TextView nameText;
+    private TextView phoneText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bike_detail);
-        userimg=findViewById(R.id.userimg);
-        bikepic=findViewById(R.id.bikeimg);
-        txtname=findViewById(R.id.nametxt);
-        txtphone=findViewById(R.id.phonetxt);
 
-        fauth = FirebaseAuth.getInstance();
-        bikeStorageReference=FirebaseStorage.getInstance().getReference().child("Users/"+fauth.getCurrentUser().getUid()+"/BikeLending.jpg");
-        StorageReference =FirebaseStorage.getInstance().getReference().child("Users/"+fauth.getCurrentUser().getUid()+"/profile.jpg");
-       // final StorageReference fileRef = StorageReference.child("profile.jpg");
-        rootnode = FirebaseDatabase.getInstance();
+        userImage = findViewById(R.id.userimg);
+        bikeImage = findViewById(R.id.bikeimg);
+        nameText = findViewById(R.id.nametxt);
+        phoneText = findViewById(R.id.phonetxt);
 
-        reference=FirebaseDatabase.getInstance().getReference().child("");
-        try {
-            final File localFile = File.createTempFile("profile", "jpg");
-            StorageReference.getFile(localFile)
-                    .addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
-                        @Override
-                        public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
-                            Toast.makeText(BikeDetail.this, "Working...", Toast.LENGTH_SHORT).show();
-                            Bitmap bitmap=BitmapFactory.decodeFile(localFile.getAbsolutePath());
-                            userimg.setImageBitmap(bitmap);
-                        }
-                    }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    Toast.makeText(BikeDetail.this, "Failed", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-        } catch (IOException e) {
-            e.printStackTrace();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            Toast.makeText(this, "Please sign in to view bike details.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
 
+        // Optional lender uid: renters see the lender's bike (profile photos stay private to the owner).
+        String lenderUid = getIntent().getStringExtra("uid");
+        boolean own = lenderUid == null || lenderUid.equals(user.getUid());
+        StorageReference userStorage = FirebaseStorage.getInstance()
+                .getReference()
+                .child("users")
+                .child(own ? user.getUid() : lenderUid);
 
-        try {
-            final File localFile = File.createTempFile("profile", "jpg");
-            bikeStorageReference.getFile(localFile)
-                    .addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
-                        @Override
-                        public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
-                            Toast.makeText(BikeDetail.this, "Working...", Toast.LENGTH_SHORT).show();
-                            Bitmap bitmap=BitmapFactory.decodeFile(localFile.getAbsolutePath());
-                            bikepic.setImageBitmap(bitmap);
-                        }
-                    }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    Toast.makeText(BikeDetail.this, "Failed", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (own) {
+            loadImage(userStorage.child("profile.jpg"), userImage);
         }
+        loadImage(userStorage.child("BikeLending.jpg"), bikeImage);
+    }
+
+    private void loadImage(StorageReference imageReference, ImageView target) {
+        imageReference.getDownloadUrl()
+                .addOnSuccessListener(uri -> Picasso.get().load(uri).fit().centerCrop().into(target))
+                .addOnFailureListener(error ->
+                        Toast.makeText(BikeDetail.this,
+                                "Unable to load image: " + error.getLocalizedMessage(),
+                                Toast.LENGTH_SHORT).show());
     }
 }
