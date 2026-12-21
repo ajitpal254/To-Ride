@@ -37,19 +37,15 @@ public class listview extends AppCompatActivity {
         final ArrayList<Double> list =new ArrayList<>();
         final ArrayAdapter adapter= new ArrayAdapter<Double>(this, androidx.appcompat.R.layout.support_simple_spinner_dropdown_item, list);
         myListView.setAdapter(adapter);
-        mRef = FirebaseDatabase.getInstance().getReference().child("Users");
+        mRef = FirebaseDatabase.getInstance().getReference().child("Listings");
 
         mRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 list.clear();
                 for(DataSnapshot snapshot: dataSnapshot.getChildren()){
-                    User info = snapshot.getValue(User.class);
-                          list.clear();
-                    Double txt= info.getLocation();
-                          list.add(txt);
-                         // txt1.setText(info.getLatitude());
-                    Toast.makeText(listview.this, "latitude"+info.getLocation(), Toast.LENGTH_SHORT).show();
+                    Double lat = snapshot.child("latitude").getValue(Double.class);
+                    if (lat != null) list.add(lat);
                 }
                 adapter.notifyDataSetChanged();
             }

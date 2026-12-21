@@ -107,68 +107,28 @@ public class UserMapsActivity extends FragmentActivity implements OnMapReadyCall
         mmap.addMarker(new MarkerOptions().position(museum).title("Royal Ontario Museum"));
       //  mmap.moveCamera(CameraUpdateFactory.newLatLng(museum));
 
-        LatLng me = new LatLng(43.670670, -79.791290);
-        mmap.addMarker(new MarkerOptions().position(me).title("Ajit Pal"));
-          mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(me,10));
+        LatLng defaultCenter = new LatLng(43.670670, -79.791290); // map start only, no marker
+          mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultCenter,10));
 
-        LatLng mankirat = new LatLng(43.729814, -79.629299);
-        mmap.addMarker(new MarkerOptions().position(mankirat).title("Mankirat"));
-        //mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(me,10));
+        //mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultCenter,10));
 
-        LatLng ankit = new LatLng(43.652090 , -79.745300);
-        mmap.addMarker(new MarkerOptions().position(ankit).title("Ankit Jain"));
-      //  mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(me,10));
-        DatabaseReference DatabaseReference = FirebaseDatabase.getInstance().getReference("Users/GofpxXVvwheviRL8Os1fHf7ZiYk2/Location");
-        ValueEventListener list = DatabaseReference.addValueEventListener(new ValueEventListener() {
+      //  mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultCenter,10));
+        // approximate lender areas only; exact locations and profiles are owner-only
+        FirebaseDatabase.getInstance().getReference("Listings").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                Double latitude = dataSnapshot.child("latitude").getValue(Double.class);
-                Double longitude = dataSnapshot.child("longitude").getValue(Double.class);
-                if (latitude == null || longitude == null) return; // node missing, e.g. empty database
-
-                LatLng location = new LatLng(latitude, longitude);
-                mmap.addMarker(new MarkerOptions().position(location).title("Arshdeep"));
-             //   mmap.moveCamera(CameraUpdateFactory.newLatLng(location));
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-
-            }
-        });
-
-
-        //  "users/"+fauth.getCurrentUser().getUid()+"/longitude").setValue(Longitude).addOnCompleteListener(new OnCompleteListener<Void>() {
-
-//        DatabaseReference databaseReference = FirebaseDatabase.getInstance().getReference("Users/"+fauth.getCurrentUser().getUid()+"/Location");
-        DatabaseReference databaseReference = FirebaseDatabase.getInstance().getReference("Users");
-        ValueEventListener listner= databaseReference.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                Iterable<DataSnapshot> snapshots=dataSnapshot.getChildren();
-                for(DataSnapshot item:snapshots){
-                    Double latitude =item.child("Location").child("latitude").getValue(Double.class);
-                    Double longitude=item.child("Location").child("longitude").getValue(Double.class);
-//                    Log.i("lat",""+item.child("Location").child("latitude").getValue(Double.class));
-//                    Log.i("lon",""+item.child("Location").child("longitude").getValue(Double.class));
-                    LatLng location =new LatLng(-31.083332,150.916672);
-                    LatLng location1 = new LatLng(-32.916668,151.750000);
-                    LatLng location2 = new LatLng(-27.470125,153.021072);
-                    LatLng location3 = new LatLng(-32.256943,148.601105);
-                    mmap.addMarker(new MarkerOptions().position(location).title("Marker Location"));
-                    mmap.addMarker(new MarkerOptions().position(location1).title("Marker Location"));
-                    mmap.addMarker(new MarkerOptions().position(location2).title("Marker Location"));
-                    mmap.addMarker(new MarkerOptions().position(location3).title("Marker Location"));
-                 //   mmap.moveCamera(CameraUpdateFactory.newLatLng(location));
+                for (DataSnapshot item : dataSnapshot.getChildren()) {
+                    Double latitude = item.child("latitude").getValue(Double.class);
+                    Double longitude = item.child("longitude").getValue(Double.class);
+                    if (latitude == null || longitude == null) continue;
+                    mmap.addMarker(new MarkerOptions().position(new LatLng(latitude, longitude)).title("Bike nearby"));
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
-
             }
         });
-
 
         mmap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
             @Override

@@ -3,26 +3,28 @@
     ".read": false,
     ".write": false,
     "Users": {
-      // NOTE: any signed-in user can list all profiles because the map and list screens read /Users.
-      // Move listings to a public-safe node (type, price, approximate area) and then tighten this to $uid only.
-      ".read": "auth != null",
+      // Profiles (name, email, phone) are private: owner only.
       "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['name', 'email'])",
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
         "email": { ".validate": "newData.isString() && newData.val().length <= 120" },
         "phoneNo": { ".validate": "newData.isString() && newData.val().length <= 20" },
         "password": { ".validate": false },
-        "Location": {
-          "latitude": { ".validate": "newData.isNumber() || newData.isString()" },
-          "longitude": { ".validate": "newData.isNumber() || newData.isString()" }
-        },
         "$other": { ".validate": true }
       }
     },
-    "Locations": {
+    "Listings": {
+      // Public-safe: approximate area only (rounded to ~1 km by the app). No name, phone or exact address.
       ".read": "auth != null",
-      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['latitude', 'longitude'])",
+        "latitude": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "longitude": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }
