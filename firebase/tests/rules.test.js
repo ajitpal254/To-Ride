@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test');
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
-const { ref, set, get } = require('firebase/database');
+const { ref, set, get, remove, query, orderByChild, equalTo } = require('firebase/database');
 const { ref: sref, uploadBytes, getBytes } = require('firebase/storage');
 const fs = require('node:fs');
 
@@ -92,4 +92,45 @@ test('Storage: non-image and oversize rejected', async () => {
 });
 test('Storage: other root folder rejected', async () => {
   await assertFails(uploadBytes(sref(st('a'), 'Admin/a/x.png'), png, { contentType: 'image/png' }));
+});
+
+const trip = { renterUid: 'a', lenderUid: 'l', hours: 2, amount: 13.26, startedAt: 1700000000000 };
+test('Trips: renter creates own trip, reads it and lists own', async () => {
+  await assertSucceeds(set(ref(db('a'), 'Trips/t1'), trip));
+  await assertSucceeds(get(ref(db('a'), 'Trips/t1')));
+  await assertSucceeds(get(query(ref(db('a'), 'Trips'), orderByChild('renterUid'), equalTo('a'))));
+});
+test('Trips: cannot create a trip for someone else or anonymously', async () => {
+  await assertFails(set(ref(db('b'), 'Trips/t2'), trip));
+  await assertFails(set(ref(db(), 'Trips/t2'), trip));
+});
+test('Trips: others cannot read, list all, or list another renter', async () => {
+  await assertFails(get(ref(db('b'), 'Trips/t1')));
+  await assertFails(get(ref(db('a'), 'Trips')));
+  await assertFails(get(query(ref(db('b'), 'Trips'), orderByChild('renterUid'), equalTo('a'))));
+});
+test('Trips: existing trip cannot be overwritten or deleted', async () => {
+  await assertFails(set(ref(db('a'), 'Trips/t1'), { ...trip, amount: 1 }));
+  await assertFails(remove(ref(db('a'), 'Trips/t1')));
+});
+test('Trips: bad hours, amount, missing field and extra field rejected', async () => {
+  await assertFails(set(ref(db('a'), 'Trips/t3'), { ...trip, hours: 13 }));
+  await assertFails(set(ref(db('a'), 'Trips/t3'), { ...trip, hours: 1.5 }));
+  await assertFails(set(ref(db('a'), 'Trips/t3'), { ...trip, amount: 0 }));
+  await assertFails(set(ref(db('a'), 'Trips/t3'), { ...trip, amount: 1001 }));
+  await assertFails(set(ref(db('a'), 'Trips/t3'), { renterUid: 'a', hours: 2, amount: 5, startedAt: 1 }));
+  await assertFails(set(ref(db('a'), 'Trips/t3'), { ...trip, note: 'x' }));
+});
+test('Trips: renter rates once, 1-5 whole stars only', async () => {
+  await assertFails(set(ref(db('a'), 'Trips/t1/rating'), 0));
+  await assertFails(set(ref(db('a'), 'Trips/t1/rating'), 6));
+  await assertFails(set(ref(db('a'), 'Trips/t1/rating'), 4.5));
+  await assertSucceeds(set(ref(db('a'), 'Trips/t1/rating'), 4));
+  await assertFails(set(ref(db('a'), 'Trips/t1/rating'), 5));
+});
+test('Trips: nobody else can rate, and a missing trip cannot be rated', async () => {
+  await assertSucceeds(set(ref(db('a'), 'Trips/t4'), trip));
+  await assertFails(set(ref(db('b'), 'Trips/t4/rating'), 5));
+  await assertFails(set(ref(db('l'), 'Trips/t4/rating'), 5));
+  await assertFails(set(ref(db('a'), 'Trips/nope/rating'), 5));
 });

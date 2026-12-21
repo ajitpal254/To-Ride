@@ -101,7 +101,8 @@ public class UserMapsActivity extends FragmentActivity implements OnMapReadyCall
                     Double latitude = item.child("latitude").getValue(Double.class);
                     Double longitude = item.child("longitude").getValue(Double.class);
                     if (latitude == null || longitude == null) continue;
-                    mmap.addMarker(new MarkerOptions().position(new LatLng(latitude, longitude)).title("Bike nearby"));
+                    Marker m = mmap.addMarker(new MarkerOptions().position(new LatLng(latitude, longitude)).title("Bike nearby"));
+                    if (m != null) m.setTag(item.getKey()); // lender uid
                 }
             }
 
@@ -117,6 +118,7 @@ public class UserMapsActivity extends FragmentActivity implements OnMapReadyCall
                 //    Toast.makeText(UserMapsActivity.this, "waheguru "+markertitle, Toast.LENGTH_SHORT).show();
                 Intent i=new Intent(UserMapsActivity.this,UserTime.class);
                 i.putExtra("title",markertitle);
+                if (marker.getTag() instanceof String) i.putExtra("lender", (String) marker.getTag());
                 startActivity(i);
                 return false;
             }

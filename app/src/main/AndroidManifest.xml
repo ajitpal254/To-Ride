@@ -42,6 +42,8 @@
         <activity android:name=".BillingActivity"/>
         <activity android:name=".VerifyPhoneNo" />
         <activity android:name=".UserTime"/>
+        <activity android:name=".TripHistory" />
+        <activity android:name=".RateTrip" />
         <activity
             android:name=".Register"
             android:label="@string/title_activity_login" />

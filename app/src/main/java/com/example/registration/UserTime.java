@@ -39,6 +39,8 @@ public class UserTime extends AppCompatActivity {
             Intent in = new Intent(UserTime.this, BillingActivity.class);
             // Locale.US keeps a dot decimal for the payment server
             in.putExtra("title", String.format(Locale.US, "%.2f", price(hours)));
+            in.putExtra("hours", hours);
+            in.putExtra("lender", getIntent().getStringExtra("lender"));
             startActivity(in);
         });
         setHours(hours);

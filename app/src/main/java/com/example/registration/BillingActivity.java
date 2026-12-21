@@ -22,6 +22,10 @@ import com.braintreepayments.api.DropInClient;
 import com.braintreepayments.api.DropInListener;
 import com.braintreepayments.api.DropInResult;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.FirebaseDatabase;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -89,12 +93,26 @@ public class BillingActivity extends AppCompatActivity {
         super.onStart();
     }
 
+    /** Saves the paid rental so it shows in Trip history. Skipped when the lender or hours are unknown. */
+    private void recordTrip(String amount) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String lender = getIntent().getStringExtra("lender");
+        int hours = getIntent().getIntExtra("hours", 0);
+        if (user == null || lender == null || hours == 0) return;
+        try {
+            FirebaseDatabase.getInstance().getReference("Trips").push()
+                    .setValue(Trips.newTrip(user.getUid(), lender, hours, Double.parseDouble(amount)));
+        } catch (NumberFormatException e) {
+            Log.d("mylog", "Trip not saved, bad amount: " + amount);
+        }
+    }
+
     private void sendPaymentDetails(String amount, String nonce) {
         StringRequest stringRequest = new StringRequest(Request.Method.POST, send_payment_details,
                 response -> {
                     boolean ok = response.contains("Successful");
                     Toast.makeText(this, ok ? "Transaction successful" : "Transaction failed", Toast.LENGTH_LONG).show();
-                    
+                    if (ok) recordTrip(amount);
                 },
                 error -> Log.d("mylog", "Volley error : " + error)) {
             @Override

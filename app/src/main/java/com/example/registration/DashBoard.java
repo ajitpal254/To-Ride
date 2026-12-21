@@ -9,7 +9,7 @@ import android.widget.Button;
 
 public class DashBoard extends AppCompatActivity {
 
-    Button lend,rent,user;
+    Button lend,rent,user,history;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -17,6 +17,8 @@ public class DashBoard extends AppCompatActivity {
         user = findViewById(R.id.user);
         lend=findViewById(R.id.lend);
         rent=findViewById(R.id.rent);
+        history=findViewById(R.id.history);
+        history.setOnClickListener(view -> startActivity(new Intent(DashBoard.this, TripHistory.class)));
 
     lend.setOnClickListener(new View.OnClickListener() {
         @Override
