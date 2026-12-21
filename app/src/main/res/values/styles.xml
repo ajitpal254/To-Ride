@@ -1,9 +1,31 @@
 <resources>
-    <!-- Material 3 base. Light-only until screens stop using hardcoded #ffe699 backgrounds. -->
-    <style name="AppTheme" parent="Theme.Material3.Light">
+    <!-- Material 3 base, matches the Figma/HTML prototype. Light-only for now. -->
+    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorOnPrimary">@android:color/black</item>
+        <item name="colorOnPrimary">@color/onSurface</item>
         <item name="colorPrimaryContainer">@color/colorAccent</item>
         <item name="colorSecondary">@color/colorPrimaryDark</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/onSurface</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="materialButtonStyle">@style/Widget.ToRide.Button</item>
+    </style>
+
+    <style name="Widget.ToRide.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Widget.ToRide.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
     </style>
 </resources>
