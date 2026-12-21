@@ -64,7 +64,7 @@ public class UserTime extends AppCompatActivity  {
                     String item = adapterView.getItemAtPosition(i).toString();
                     Double hrs = parseDouble(item);
                     double markertitle = (hrs * 5) + (hrs * .13) + 3;
-                    payTest.setText(String.format("%f", markertitle));
+                    payTest.setText(String.format(java.util.Locale.US, "%.2f", markertitle));
                     Intent in = new Intent (UserTime.this,BillingActivity.class);
                     in.putExtra("title",payTest.getText());
                     startActivity(in);

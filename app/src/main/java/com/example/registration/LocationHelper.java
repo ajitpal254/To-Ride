@@ -1,6 +1,11 @@
 package com.example.registration;
 
 public class LocationHelper {
+    /** Privacy: round a coordinate to 2 decimals (~1 km) before it is published. */
+    public static double approximate(double degrees) {
+        return Math.round(degrees * 100) / 100.0;
+    }
+
     private double Latitude;
     private double Longitude;
 

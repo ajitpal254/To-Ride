@@ -51,7 +51,6 @@ public class BikeDetail extends AppCompatActivity {
         bikeStorageReference=FirebaseStorage.getInstance().getReference().child("Users/"+fauth.getCurrentUser().getUid()+"/BikeLending.jpg");
         StorageReference =FirebaseStorage.getInstance().getReference().child("Users/"+fauth.getCurrentUser().getUid()+"/profile.jpg");
        // final StorageReference fileRef = StorageReference.child("profile.jpg");
-        reference = rootnode.getReference("users");
         rootnode = FirebaseDatabase.getInstance();
 
         reference=FirebaseDatabase.getInstance().getReference().child("");

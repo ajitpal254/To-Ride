@@ -87,26 +87,6 @@ public class UserMapsActivity extends FragmentActivity implements OnMapReadyCall
     public void onMapReady(GoogleMap googleMap) {
         mmap = googleMap;
 
-        LatLng cnTower = new LatLng(43.6426, -79.3871);
-        mmap.addMarker(new MarkerOptions().position(cnTower).title("CN Tower"));
-        //  mmap.moveCamera(CameraUpdateFactory.newLatLng(cnTower));
-
-        LatLng lambtonCollege = new LatLng(43.7733, -79.3359);
-        mmap.addMarker(new MarkerOptions().position(lambtonCollege).title("Lambton College"));
-        //  mmap.moveCamera(CameraUpdateFactory.newLatLng(lambtonCollege));
-
-        LatLng uniToronto = new LatLng(43.6629, -79.3957);
-        mmap.addMarker(new MarkerOptions().position(uniToronto).title("University of Toronto"));
-        //  mmap.moveCamera(CameraUpdateFactory.newLatLng(uniToronto));
-
-        LatLng etonCenter = new LatLng(-43.6544, -79.3807);
-        mmap.addMarker(new MarkerOptions().position(etonCenter).title("Eton Center"));
-        //  mmap.moveCamera(CameraUpdateFactory.newLatLng(etonCenter));
-
-        LatLng museum = new LatLng(43.6677, -79.3948);
-        mmap.addMarker(new MarkerOptions().position(museum).title("Royal Ontario Museum"));
-      //  mmap.moveCamera(CameraUpdateFactory.newLatLng(museum));
-
         LatLng defaultCenter = new LatLng(43.670670, -79.791290); // map start only, no marker
           mmap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultCenter,10));
 
