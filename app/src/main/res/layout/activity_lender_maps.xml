@@ -24,7 +24,8 @@
         android:contentDescription="Add bike photo"
         android:padding="16dp"
         android:scaleType="fitCenter"
-        app:srcCompat="@drawable/ic_bike_24" />
+        app:srcCompat="@drawable/ic_bike_24"
+        app:tint="@color/onPrimary" />
 
     <LinearLayout
         android:id="@+id/layout1"
