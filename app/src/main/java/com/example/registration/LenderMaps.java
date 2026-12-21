@@ -164,11 +164,12 @@ public class LenderMaps extends AppCompatActivity {
 
                                 //    storageReference.child("users/"+fauth.getCurrentUser().getUid()+"/profile.jpg");
 
-                                    LocationHelper helper= new LocationHelper(Latitude,Longitude);
+                                    // ~1 km precision: renters see an area, never the exact address
+                                    LocationHelper approx = new LocationHelper(Math.round(Latitude * 100) / 100.0, Math.round(Longitude * 100) / 100.0);
 
 
 
-                                        FirebaseDatabase.getInstance().getReference("Users/" + fauth.getCurrentUser().getUid() + "/Location").setValue(helper).addOnCompleteListener(new OnCompleteListener<Void>() {
+                                        FirebaseDatabase.getInstance().getReference("Listings/" + fauth.getCurrentUser().getUid()).setValue(approx).addOnCompleteListener(new OnCompleteListener<Void>() {
                                             @Override
                                             public void onComplete(@NonNull Task<Void> task) {
                                                 if (task.isSuccessful()) {
