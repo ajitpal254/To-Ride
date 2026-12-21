@@ -1,6 +1,6 @@
 <resources>
     <!-- Material 3 base, matches the Figma/HTML prototype. Light-only for now. -->
-    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Base.AppTheme" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorOnPrimary">@color/onSurface</item>
         <item name="colorPrimaryContainer">@color/colorAccent</item>
@@ -11,9 +11,10 @@
         <item name="colorOutline">@color/outline</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="materialButtonStyle">@style/Widget.ToRide.Button</item>
     </style>
+
+    <style name="AppTheme" parent="Base.AppTheme" />
 
     <style name="Widget.ToRide.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
