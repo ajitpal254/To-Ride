@@ -60,7 +60,7 @@ public class BillingActivity extends AppCompatActivity {
             @Override
             public void onDropInSuccess(@NonNull DropInResult result) {
                 String nonce = result.getPaymentMethodNonce().getString();
-                Log.d("mylog", "Result: " + nonce);
+                
                 sendPaymentDetails(etAmount.getText().toString(), nonce);
             }
 
@@ -94,7 +94,7 @@ public class BillingActivity extends AppCompatActivity {
                 response -> {
                     boolean ok = response.contains("Successful");
                     Toast.makeText(this, ok ? "Transaction successful" : "Transaction failed", Toast.LENGTH_LONG).show();
-                    Log.d("mylog", "Final Response: " + response);
+                    
                 },
                 error -> Log.d("mylog", "Volley error : " + error)) {
             @Override

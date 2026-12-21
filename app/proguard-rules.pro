@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Firebase Realtime Database maps these classes by reflection
+-keepclassmembers class com.example.registration.UserHelperClass { *; }
+-keepclassmembers class com.example.registration.User { *; }
+-keepclassmembers class com.example.registration.data.** { *; }
