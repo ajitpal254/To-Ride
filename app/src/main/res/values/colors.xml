@@ -8,4 +8,6 @@
     <color name="onSurface">#1d1a12</color>
     <color name="onSurfaceMuted">#6b6455</color>
     <color name="outline">#e3dbc2</color>
+    <!-- text on the yellow primary colour: dark in both themes -->
+    <color name="onPrimary">#1d1a12</color>
 </resources>
