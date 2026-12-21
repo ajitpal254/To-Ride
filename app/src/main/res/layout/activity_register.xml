@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:fitsSystemWindows="true"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -40,7 +41,8 @@
             android:background="@color/colorPrimary"
             android:padding="20dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_bike_24" />
+            android:src="@drawable/ic_bike_24"
+            app:tint="@color/onPrimary" />
 
         <Button
             android:id="@+id/passtxt"
@@ -99,8 +101,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Password"
-            app:endIconMode="password_toggle"
-            xmlns:app="http://schemas.android.com/apk/res-auto">
+            app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/reg_password"
