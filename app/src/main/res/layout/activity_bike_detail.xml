@@ -79,7 +79,7 @@
                         android:id="@+id/nametxt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TextView"
+                        tools:text="TextView"
                         android:textColor="@color/onSurface"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -96,7 +96,7 @@
                         android:id="@+id/phonetxt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TextView"
+                        tools:text="TextView"
                         android:textColor="@color/onSurface"
                         android:textSize="16sp" />
                 </LinearLayout>

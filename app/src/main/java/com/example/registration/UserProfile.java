@@ -95,7 +95,9 @@ public class UserProfile extends AppCompatActivity {
         ref.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                String numb=dataSnapshot.getValue().toString();
+                Object raw = dataSnapshot.getValue();
+                if (raw == null) return; // profile node missing for this user
+                String numb = raw.toString();
                 numbr.setText(numb);
             }
 
@@ -109,7 +111,9 @@ public class UserProfile extends AppCompatActivity {
         refn.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                String name=dataSnapshot.getValue().toString();
+                Object raw = dataSnapshot.getValue();
+                if (raw == null) return; // profile node missing for this user
+                String name = raw.toString();
                 namee.setText(name);
             }
 
