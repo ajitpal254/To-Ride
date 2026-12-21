@@ -98,6 +98,11 @@ button3.setOnClickListener(new View.OnClickListener() {
             final String phone = regPhoneNo.getText().toString().trim();
             String password = regPassword.getText().toString();
 
+            if (name.isEmpty()) {
+                regName.setError("please enter your name");
+                regName.requestFocus();
+                return;
+            }
             if (email.isEmpty()) {
                 regEmail.setError("please enter your email id");
                 regEmail.requestFocus();
@@ -115,7 +120,11 @@ button3.setOnClickListener(new View.OnClickListener() {
                     return;
                 }
                 // password is not stored in the database; Firebase Auth holds it
-                UserHelperClass helperClass = new UserHelperClass(name, email, phone, "", "", "");
+                // only the fields database.rules.json accepts (no password, no coordinates)
+                java.util.Map<String, Object> helperClass = new java.util.HashMap<>();
+                helperClass.put("name", name);
+                helperClass.put("email", email);
+                helperClass.put("phoneNo", phone);
                 FirebaseDatabase.getInstance().getReference("Users")
                         .child(fauth.getCurrentUser().getUid()).setValue(helperClass);
                 Toast.makeText(Register.this, "Registered Succesfully..", Toast.LENGTH_SHORT).show();

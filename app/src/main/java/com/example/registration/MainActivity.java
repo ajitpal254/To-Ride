@@ -35,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
                     sleep(3000);
                     Intent i = new Intent(MainActivity.this,Login.class );
                     startActivity( i );
+                    finish(); // splash must not stay in the back stack
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }

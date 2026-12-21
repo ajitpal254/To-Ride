@@ -165,7 +165,7 @@ public class LenderMaps extends AppCompatActivity {
                                 //    storageReference.child("users/"+fauth.getCurrentUser().getUid()+"/profile.jpg");
 
                                     // ~1 km precision: renters see an area, never the exact address
-                                    LocationHelper approx = new LocationHelper(Math.round(Latitude * 100) / 100.0, Math.round(Longitude * 100) / 100.0);
+                                    LocationHelper approx = new LocationHelper(LocationHelper.approximate(Latitude), LocationHelper.approximate(Longitude));
 
 
 

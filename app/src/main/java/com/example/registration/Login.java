@@ -46,6 +46,10 @@ public class Login extends AppCompatActivity {
                 String email = txtemail.getText().toString().trim();
                 Toast.makeText(Login.this, "Welcome "+email, Toast.LENGTH_SHORT).show();
                 String password = txtpassword.getText().toString().trim();
+                if (email.isEmpty() || password.isEmpty()) { // Firebase throws on empty credentials
+                    Toast.makeText(Login.this, "Enter email and password", Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
                 firebaseAuth.signInWithEmailAndPassword(email,password).addOnCompleteListener(Login.this, new OnCompleteListener<AuthResult>() {
                     @Override
@@ -53,6 +57,7 @@ public class Login extends AppCompatActivity {
                         if (task.isSuccessful()) {
                             // Sign in success, update UI with the signed-in user's information
                             startActivity( new Intent( getApplicationContext(),DashBoard.class ) );
+                            finish(); // signed in: Back must not return to Login
 
                         } else {
                             // If sign in fails, display a message to the user.
