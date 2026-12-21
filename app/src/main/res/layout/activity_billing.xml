@@ -2,17 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:gravity="center"
     android:orientation="vertical"
-    android:background="#ffe699"
-    android:padding="16dp">
-
+    android:padding="24dp">
 
     <LinearLayout
         android:id="@+id/llHolder"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:visibility="gone">
 
@@ -20,35 +18,41 @@
             android:id="@+id/tvMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:text="Ready for transaction"
-            android:textSize="18sp"
+            android:textColor="@color/onSurface"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.textfield.TextInputLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp">
+            android:layout_marginBottom="24dp"
+            android:text="Card details go straight to Braintree, never through our servers."
+            android:textColor="@color/onSurfaceMuted"
+            android:textSize="14sp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.ToRide.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <EditText
                 android:id="@+id/etPrice"
                 android:layout_width="match_parent"
-                android:inputType="text"
-                android:imeOptions="actionDone"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:hint="Choose the amount to pay" />
+                android:hint="Amount to pay"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="text" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
         <Button
             android:id="@+id/btnPay"
-            android:layout_width="148dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@color/colorPrimaryDark"
-            android:text="Pay"
-            android:textColor="@android:color/white" />
+            android:layout_marginTop="8dp"
+            android:text="Pay" />
     </LinearLayout>
 
 </LinearLayout>
