@@ -37,12 +37,17 @@ public class BikeDetail extends AppCompatActivity {
             return;
         }
 
+        // Optional lender uid: renters see the lender's bike (profile photos stay private to the owner).
+        String lenderUid = getIntent().getStringExtra("uid");
+        boolean own = lenderUid == null || lenderUid.equals(user.getUid());
         StorageReference userStorage = FirebaseStorage.getInstance()
                 .getReference()
                 .child("users")
-                .child(user.getUid());
+                .child(own ? user.getUid() : lenderUid);
 
-        loadImage(userStorage.child("profile.jpg"), userImage);
+        if (own) {
+            loadImage(userStorage.child("profile.jpg"), userImage);
+        }
         loadImage(userStorage.child("BikeLending.jpg"), bikeImage);
     }
 

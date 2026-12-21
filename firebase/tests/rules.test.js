@@ -70,9 +70,18 @@ test('Storage: owner uploads image under Users/ and users/', async () => {
   await assertSucceeds(uploadBytes(sref(st('a'), 'Users/a/p.png'), png, { contentType: 'image/png' }));
   await assertSucceeds(uploadBytes(sref(st('a'), 'users/a/p.png'), png, { contentType: 'image/png' }));
 });
-test('Storage: signed-in can read, anonymous cannot', async () => {
-  await assertSucceeds(getBytes(sref(st('b'), 'Users/a/p.png')));
-  await assertFails(getBytes(sref(st(), 'Users/a/p.png')));
+test('Storage: owner reads own photos, anonymous cannot', async () => {
+  await assertSucceeds(uploadBytes(sref(st('a'), 'users/a/profile.jpg'), png, { contentType: 'image/jpeg' }));
+  await assertSucceeds(getBytes(sref(st('a'), 'users/a/profile.jpg')));
+  await assertFails(getBytes(sref(st(), 'users/a/profile.jpg')));
+});
+test('Storage: profile photo is private to its owner', async () => {
+  await assertFails(getBytes(sref(st('b'), 'users/a/profile.jpg')));
+});
+test('Storage: bike photo is readable by any signed-in user, not anonymous', async () => {
+  await assertSucceeds(uploadBytes(sref(st('a'), 'users/a/BikeLending.jpg'), png, { contentType: 'image/jpeg' }));
+  await assertSucceeds(getBytes(sref(st('b'), 'users/a/BikeLending.jpg')));
+  await assertFails(getBytes(sref(st(), 'users/a/BikeLending.jpg')));
 });
 test('Storage: other user cannot write', async () => {
   await assertFails(uploadBytes(sref(st('b'), 'Users/a/x.png'), png, { contentType: 'image/png' }));

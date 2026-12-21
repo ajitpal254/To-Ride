@@ -1,12 +1,12 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Profile and bike images are private to the account that owns them.
-    // Keep both path casings temporarily for compatibility with existing uploads.
+    // Profile photos are private to their owner. Bike photos are readable by any signed-in
+    // user so a renter can see the bike. Both path casings stay until uploads are unified.
     match /{root}/{uid}/{fileName} {
       allow read: if request.auth != null
-                  && request.auth.uid == uid
-                  && (root == 'Users' || root == 'users');
+                  && (root == 'Users' || root == 'users')
+                  && (request.auth.uid == uid || fileName == 'BikeLending.jpg');
 
       allow write: if request.auth != null
                    && request.auth.uid == uid
