@@ -1,5 +1,6 @@
 package com.example.registration;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.RatingBar;
 import android.widget.Toast;
@@ -19,6 +20,8 @@ public class RateTrip extends AppCompatActivity {
             finish();
             return;
         }
+        findViewById(R.id.btnReport).setOnClickListener(v ->
+                startActivity(new Intent(this, ReportTrip.class).putExtra("tripId", tripId)));
         RatingBar bar = findViewById(R.id.ratingBar);
         findViewById(R.id.btnSubmitRating).setOnClickListener(v -> {
             int rating = Math.round(bar.getRating());

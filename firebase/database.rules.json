@@ -48,6 +48,18 @@
         },
         "$other": { ".validate": false }
       }
+    },
+    "Reports": {
+      // Problem reports on a trip. Write-only for the renter of that trip; staff read them in the console.
+      "$reportId": {
+        ".write": "auth != null && !data.exists() && newData.child('renterUid').val() === auth.uid",
+        ".validate": "newData.hasChildren(['renterUid', 'tripId', 'text', 'createdAt'])",
+        "renterUid": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "tripId": { ".validate": "newData.isString() && root.child('Trips').child(newData.val()).child('renterUid').val() === auth.uid" },
+        "text": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 500" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

@@ -129,3 +129,25 @@ test('Trips: nobody else can rate, and a missing trip cannot be rated', async ()
   await assertFails(set(ref(db('l'), 'Trips/t3/rating'), 5));
   await assertFails(set(ref(db('a'), 'Trips/nope/rating'), 5));
 });
+
+const report = { renterUid: 'a', tripId: 'r-trip', text: 'The brake was loose.', createdAt: 1700000000000 };
+test('Reports: renter reports a problem on their own trip', async () => {
+  await seedTrip('r-trip');
+  await assertSucceeds(set(ref(db('a'), 'Reports/r1'), report));
+});
+test('Reports: cannot report someone else\'s trip or file as someone else', async () => {
+  await seedTrip('r-trip');
+  await assertFails(set(ref(db('b'), 'Reports/r2'), { ...report, renterUid: 'b' }));
+  await assertFails(set(ref(db('b'), 'Reports/r2'), report));
+  await assertFails(set(ref(db('a'), 'Reports/r2'), { ...report, tripId: 'missing' }));
+  await assertFails(set(ref(db(), 'Reports/r2'), report));
+});
+test('Reports: text length, extra fields, overwrite and reading are refused', async () => {
+  await seedTrip('r-trip');
+  await assertFails(set(ref(db('a'), 'Reports/r3'), { ...report, text: 'hi' }));
+  await assertFails(set(ref(db('a'), 'Reports/r3'), { ...report, text: 'x'.repeat(501) }));
+  await assertFails(set(ref(db('a'), 'Reports/r3'), { ...report, extra: 1 }));
+  await assertSucceeds(set(ref(db('a'), 'Reports/r4'), report));
+  await assertFails(set(ref(db('a'), 'Reports/r4'), { ...report, text: 'Changed my story' }));
+  await assertFails(get(ref(db('a'), 'Reports/r4')));
+});

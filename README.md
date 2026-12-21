@@ -15,7 +15,7 @@ Java, Material 3 (light and dark), Firebase Auth, Realtime Database and Storage,
 
 ## Screens
 
-Login and Register (with phone verification) lead to the Dashboard: **Rent a bike**, **Lend a bike**, **Trip history** and **My profile**. Renting goes Map, Hours, Payment. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars.
+Login and Register (with phone verification) lead to the Dashboard: **Rent a bike**, **Lend a bike**, **Trip history** and **My profile**. Renting goes Map, Hours, Payment. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars, or report a problem with it.
 
 ## Set up the app
 
@@ -63,6 +63,7 @@ Payment server tests: `cd server && npm install && npm test`.
 - `Users/<uid>`: name, email, phone. Owner only.
 - `Listings/<uid>`: approximate lender area (latitude and longitude rounded to about 1 km). Any signed-in user can read; only the owner writes. No name, phone or exact address.
 - `Trips/<id>`: renter, lender, hours, amount, time. Written only by the payment server; the renter reads their own and sets the rating once.
+- `Reports/<id>`: a problem report on one of your trips (5 to 500 characters). The renter can create it; nobody can read or change it from the app. Staff read reports in the Firebase console.
 - Storage: profile photos are owner only; a bike photo is readable by signed-in users, writable by the owner, images under 5 MB.
 
 ## Before production
