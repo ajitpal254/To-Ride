@@ -21,4 +21,13 @@ public class TripsTest {
         assertEquals("☆☆☆☆☆", Trips.stars(0));
         assertEquals("★★★★★", Trips.stars(5));
     }
+
+    @Test
+    public void reportTextMustBeFiveToFiveHundredChars() {
+        assertFalse(Trips.validReportText(null));
+        assertFalse(Trips.validReportText("hi"));
+        assertTrue(Trips.validReportText("brake"));
+        assertTrue(Trips.validReportText("x".repeat(500)));
+        assertFalse(Trips.validReportText("x".repeat(501)));
+    }
 }

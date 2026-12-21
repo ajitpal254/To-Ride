@@ -11,6 +11,14 @@ final class Trips {
         return rating >= MIN_RATING && rating <= MAX_RATING;
     }
 
+    static final int MIN_REPORT = 5;
+    static final int MAX_REPORT = 500;
+
+    /** Matches the rules: 5 to 500 characters. */
+    static boolean validReportText(String text) {
+        return text != null && text.length() >= MIN_REPORT && text.length() <= MAX_REPORT;
+    }
+
     /** "★★★☆☆" for a 0-5 rating. */
     static String stars(int rating) {
         StringBuilder sb = new StringBuilder();
