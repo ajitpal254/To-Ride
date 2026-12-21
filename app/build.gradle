@@ -1,6 +1,10 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.gms.google-services'
 
+// Maps key lives in local.properties (gitignored), never in the repo
+def localProps = new Properties()
+rootProject.file('local.properties').withInputStream { localProps.load(it) }
+
 android {
     namespace 'com.example.registration'
     compileSdk 36
@@ -21,13 +25,15 @@ android {
         targetSdk 36
         versionCode 1
         versionName "1.0"
+        manifestPlaceholders = [MAPS_API_KEY: localProps.getProperty('MAPS_API_KEY', '')]
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
