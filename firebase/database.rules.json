@@ -27,18 +27,20 @@
       }
     },
     "Trips": {
-      // One record per paid rental. The renter creates it and can read or rate only their own.
+      // One record per paid rental, written only by the payment server (Admin SDK bypasses rules).
+      // The renter can read and rate only their own.
       ".indexOn": ["renterUid"],
       ".read": "auth != null && query.orderByChild === 'renterUid' && query.equalTo === auth.uid",
       "$tripId": {
         ".read": "auth != null && data.child('renterUid').val() === auth.uid",
-        ".write": "auth != null && !data.exists() && newData.child('renterUid').val() === auth.uid",
+        ".write": false,
         ".validate": "newData.hasChildren(['renterUid', 'lenderUid', 'hours', 'amount', 'startedAt'])",
         "renterUid": { ".validate": "newData.isString() && newData.val() === auth.uid" },
         "lenderUid": { ".validate": "newData.isString() && newData.val().length <= 128" },
         "hours": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12 && newData.val() % 1 === 0" },
         "amount": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000" },
         "startedAt": { ".validate": "newData.isNumber()" },
+        "transactionId": { ".validate": "newData.isString() && newData.val().length <= 64" },
         // Rated once, by the renter, 1-5 stars.
         "rating": {
           ".write": "auth != null && !data.exists() && data.parent().child('renterUid').val() === auth.uid",

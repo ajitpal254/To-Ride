@@ -9,6 +9,10 @@ android {
     namespace 'com.example.registration'
     compileSdk 36
 
+    buildFeatures {
+        buildConfig true
+    }
+
     lint {
         // Picasso's notification code is never used here; the check is a false positive
         disable 'NotificationPermission'
@@ -31,7 +35,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // The payment server on the host machine, as the emulator sees it (cleartext allowed in debug only)
+            buildConfigField "String", "PAYMENT_BASE_URL", "\"${localProps.getProperty('PAYMENT_BASE_URL', 'http://10.0.2.2:3000')}\""
+        }
         release {
+            // Must be https://; empty disables payments in the release build
+            buildConfigField "String", "PAYMENT_BASE_URL", "\"${localProps.getProperty('PAYMENT_BASE_URL_RELEASE', '')}\""
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

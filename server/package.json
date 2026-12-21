@@ -1,0 +1,10 @@
+{
+  "name": "toride-payment-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prices rentals, charges through Braintree and records trips for the ToRide app.",
+  "main": "src/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/index.js", "test": "node --test test/" },
+  "dependencies": { "braintree": "^3.0.0", "express": "^4.19.0", "firebase-admin": "^13.0.0" }
+}
