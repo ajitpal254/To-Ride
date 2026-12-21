@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_title">How long do you want to rent?</string>
+    <string name="time_subtitle">Pick a duration. You pay only after the lender confirms.</string>
+    <string name="time_less">Fewer hours</string>
+    <string name="time_more">More hours</string>
+    <string name="time_breakdown" formatted="false">$5 per hour + 13% fee + $3 booking</string>
+    <string name="time_continue">Continue to payment</string>
+    <string name="time_hours">%1$d h</string>
+    <string name="time_total">Total $%1$s</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark palette from the prototype's dark mode; the yellow brand colour stays. -->
+    <color name="background">#15130d</color>
+    <color name="surface">#201d14</color>
+    <color name="onSurface">#f4efe0</color>
+    <color name="onSurfaceMuted">#b3ab97</color>
+    <color name="outline">#3a3526</color>
+</resources>

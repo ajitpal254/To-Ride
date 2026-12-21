@@ -1,8 +1,8 @@
 <resources>
-    <!-- Material 3 base, matches the Figma/HTML prototype. Light-only for now. -->
-    <style name="Base.AppTheme" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Material 3 base, matches the Figma/HTML prototype. Follows the system light/dark setting. -->
+    <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorOnPrimary">@color/onSurface</item>
+        <item name="colorOnPrimary">@color/onPrimary</item>
         <item name="colorPrimaryContainer">@color/colorAccent</item>
         <item name="colorSecondary">@color/colorPrimaryDark</item>
         <item name="android:colorBackground">@color/background</item>
@@ -10,7 +10,7 @@
         <item name="colorOnSurface">@color/onSurface</item>
         <item name="colorOutline">@color/outline</item>
         <item name="android:windowBackground">@color/background</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="materialButtonStyle">@style/Widget.ToRide.Button</item>
     </style>
 

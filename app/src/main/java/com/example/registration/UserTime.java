@@ -2,83 +2,51 @@ package com.example.registration;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.CountDownTimer;
-import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.registration.R;
+import java.util.Locale;
 
-import org.jetbrains.annotations.NotNull;
+public class UserTime extends AppCompatActivity {
 
-import java.util.ArrayList;
-import java.util.List;
+    static final int MIN_HOURS = 1;
+    static final int MAX_HOURS = 12;
 
-import static java.lang.Double.parseDouble;
+    private int hours = 2;
+    private TextView tvHours;
+    private TextView tvTotal;
 
-public class UserTime extends AppCompatActivity  {
+    /** $5 per hour, 13% fee on that, plus a $3 booking fee. */
+    static double price(int hours) {
+        return hours * 5 + hours * 0.13 + 3;
+    }
 
-    //Button Strbtn,stopbtn;
-    // Spinner spinner;
-    TextView payTest;
-    String x= "x";
+    static int clampHours(int hours) {
+        return Math.max(MIN_HOURS, Math.min(MAX_HOURS, hours));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_time);
-        payTest = findViewById(R.id.pay);
-        List<Double> categories = new ArrayList<Double>();
-        categories.add(0.0);
-        categories.add(1.0);
-        categories.add(2.0);
-        categories.add(3.0);
-        categories.add(4.0);
-        categories.add(5.0);
-        categories.add(6.0);
+        tvHours = findViewById(R.id.tvHours);
+        tvTotal = findViewById(R.id.pay);
 
-        Spinner spinner=findViewById(R.id.spinner1);
-        // Creating adapter for spinner
-        ArrayAdapter<Double> dataAdapter = new ArrayAdapter<Double>(this, android.R.layout.simple_spinner_item, categories);
-
-        // Drop down layout style - list view with radio button
-        dataAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-
-        // attaching data adapter to spinner
-        spinner.setAdapter(dataAdapter);
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                if(i==0){
-                    payTest.setText("make a Selection");
-                }
-                else {
-
-
-                    String item = adapterView.getItemAtPosition(i).toString();
-                    Double hrs = parseDouble(item);
-                    double markertitle = (hrs * 5) + (hrs * .13) + 3;
-                    payTest.setText(String.format(java.util.Locale.US, "%.2f", markertitle));
-                    Intent in = new Intent (UserTime.this,BillingActivity.class);
-                    in.putExtra("title",payTest.getText());
-                    startActivity(in);
-
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
+        findViewById(R.id.btnLess).setOnClickListener(v -> setHours(hours - 1));
+        findViewById(R.id.btnMore).setOnClickListener(v -> setHours(hours + 1));
+        findViewById(R.id.btnContinue).setOnClickListener(v -> {
+            Intent in = new Intent(UserTime.this, BillingActivity.class);
+            // Locale.US keeps a dot decimal for the payment server
+            in.putExtra("title", String.format(Locale.US, "%.2f", price(hours)));
+            startActivity(in);
         });
+        setHours(hours);
     }
 
-
+    private void setHours(int value) {
+        hours = clampHours(value);
+        tvHours.setText(getString(R.string.time_hours, hours));
+        tvTotal.setText(getString(R.string.time_total, String.format(Locale.US, "%.2f", price(hours))));
+    }
 }
-
