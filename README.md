@@ -87,5 +87,5 @@ Payment server tests: `cd server && npm install && npm test`.
 
 - Delete the test account, its `Users` and `Listings` records, the `Trips/seed*` records and the test phone number.
 - Use Braintree production keys on the server, and serve it over HTTPS.
-- Add an idempotency key to checkout and rate limiting to the server.
+- Move the server's checkout records and rate limit to a shared store if you run more than one instance.
 - Use the release build with a real signing key. Release builds refuse a non-HTTPS payment server.
