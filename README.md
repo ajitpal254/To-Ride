@@ -46,6 +46,18 @@ SOS opens the phone dialer with the local emergency number filled in (you press 
 
 ## Test
 
+Everything in one command (unit tests, lint, release build, rules tests, server tests, then an emulator tour of every screen in light and dark mode):
+
+```powershell
+$env:TORIDE_TEST_EMAIL = "<test account email>"
+$env:TORIDE_TEST_PASSWORD = "<test account password>"
+python scripts/full_test.py
+```
+
+It boots the `medium_phone` AVD (`--avd` picks another), installs a debug APK, clears the app's data on the emulator and saves screenshots to `build/full-test/`. `--only unit,rules,server,device` runs a subset. It writes nothing to the database. The billing and rent-marker steps need one listing at the map's start position.
+
+Or run the parts yourself:
+
 ```
 ./gradlew testDebugUnitTest lintDebug
 ```
