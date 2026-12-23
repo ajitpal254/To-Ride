@@ -44,6 +44,7 @@ public class TripHistory extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_trip_history);
+        Tabs.setup(this, R.id.tab_trips);
         empty = findViewById(R.id.tvEmpty);
         ListView list = findViewById(R.id.list);
         adapter = new ArrayAdapter<Trip>(this, 0, trips) {

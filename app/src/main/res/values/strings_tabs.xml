@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_lend">Lend</string>
+    <string name="tab_trips">Trips</string>
+    <string name="tab_profile">Profile</string>
+    <string name="explore_title">Bikes near you</string>
+    <string name="explore_empty">No bikes nearby right now.</string>
+    <string name="explore_bike">Bike nearby</string>
+    <string name="explore_distance">About %1$.1f km away</string>
+    <string name="explore_rent">Tap to rent</string>
+    <string name="sos_short">SOS</string>
+    <string name="confirmed_title">Booking confirmed</string>
+    <string name="confirmed_detail">%1$d h · $%2$s</string>
+    <string name="confirmed_trips">View trips</string>
+    <string name="confirmed_back">Back to explore</string>
+    <string name="lend_offline">Your bike is no longer listed.</string>
+</resources>

@@ -120,7 +120,7 @@ public class VerifyPhoneNo extends AppCompatActivity {
             verificationInProgress = false;
             if (task.isSuccessful()) {
                 verificationFinished = true;
-                Intent intent = new Intent(VerifyPhoneNo.this, DashBoard.class);
+                Intent intent = new Intent(VerifyPhoneNo.this, UserMapsActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 finish();

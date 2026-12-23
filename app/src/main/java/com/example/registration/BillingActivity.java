@@ -23,6 +23,7 @@ import com.android.volley.toolbox.Volley;
 import com.braintreepayments.api.ClientTokenProvider;
 import com.braintreepayments.api.DropInClient;
 import com.braintreepayments.api.DropInListener;
+import com.braintreepayments.api.DropInRequest;
 import com.braintreepayments.api.DropInResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -102,7 +103,7 @@ public class BillingActivity extends AppCompatActivity {
         });
 
         llHolder.setVisibility(View.VISIBLE);
-        btnPay.setOnClickListener(v -> dropInClient.launchDropIn());
+        btnPay.setOnClickListener(v -> dropInClient.launchDropIn(new DropInRequest()));
     }
 
     /** Release builds must use HTTPS; debug may use the emulator's cleartext loopback. */
@@ -162,7 +163,11 @@ public class BillingActivity extends AppCompatActivity {
                 BuildConfig.PAYMENT_BASE_URL + "/checkout", body,
                 response -> {
                     Toast.makeText(this, R.string.pay_success, Toast.LENGTH_LONG).show();
-                    startActivity(new Intent(this, TripHistory.class));
+                    startActivities(new Intent[]{
+                            new Intent(this, UserMapsActivity.class)
+                                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                            new Intent(this, BookingConfirmed.class).putExtra("hours", hours)
+                                    .putExtra("amount", getIntent().getStringExtra("title"))});
                     finish();
                 },
                 error -> {

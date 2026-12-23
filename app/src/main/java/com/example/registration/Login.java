@@ -56,7 +56,7 @@ public class Login extends AppCompatActivity {
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
                             // Sign in success, update UI with the signed-in user's information
-                            startActivity( new Intent( getApplicationContext(),DashBoard.class ) );
+                            startActivity( new Intent( getApplicationContext(),UserMapsActivity.class ) );
                             finish(); // signed in: Back must not return to Login
 
                         } else {

@@ -204,7 +204,7 @@ def sign_in(d, email, password):
     d.type("passtxt", password)
     d.sh("input keyevent 4")  # close the keyboard
     d.tap("btnlogin")
-    d.wait("rent", timeout=40)
+    d.wait("tab_explore", timeout=40)
 
 
 def tour(d, mode, email, password):
@@ -223,7 +223,7 @@ def tour(d, mode, email, password):
 
     def screen(name, steps, signed_in=True):
         try:
-            if signed_in and not d.back_to("rent"):
+            if signed_in and not d.back_to("tab_explore"):
                 sign_in(d, email, password)
             steps()
             record(f"{mode}: {name}", True)
@@ -244,24 +244,25 @@ def tour(d, mode, email, password):
         d.wait("reg_name")
         shot("register")
 
-    def dashboard():
-        d.wait("rent")
-        shot("dashboard")
+    def explore():
+        d.tap("tab_explore")
+        d.wait("btnSos")
+        shot("explore")
 
     def rent():
-        d.tap("rent")
+        d.tap("tab_explore")
         d.foreground("UserMapsActivity")
         time.sleep(6)  # map tiles
-        shot("rent-map")
+        shot("explore-map")
 
     def lend():
-        d.tap("lend")
+        d.tap("tab_lend")
         d.foreground("LenderMaps")
         time.sleep(6)
         shot("lend")
 
     def history():
-        d.tap("history")
+        d.tap("tab_trips")
         d.foreground("TripHistory")
         time.sleep(3)
         if "Could not load your trips" in d.ui():
@@ -269,7 +270,8 @@ def tour(d, mode, email, password):
         shot("history")
 
     def sos():
-        d.tap("sos")
+        d.tap("tab_explore")
+        d.tap("btnSos")
         d.wait("btnCall")
         shot("sos")
         d.tap("btnCall")  # opens the dialer only; nothing is ever dialled
@@ -282,7 +284,7 @@ def tour(d, mode, email, password):
         shot("sos-share")
 
     def profile():
-        d.tap("user")
+        d.tap("tab_profile")
         d.wait("txt1")
         time.sleep(2)
         shot("profile")
@@ -306,12 +308,8 @@ def tour(d, mode, email, password):
         shot("bike-detail")
 
     def hours_and_billing():
-        d.tap("rent")
-        d.foreground("UserMapsActivity")
-        time.sleep(6)
-        # The seeded marker sits at the map's start position, the centre of the screen.
-        w, h = map(int, re.findall(r"(\d+)x(\d+)", d.sh("wm size"))[-1])
-        d.sh(f"input tap {w // 2} {h // 2 - 40}")
+        d.tap("tab_explore")
+        d.tap(text="Bike nearby")  # first bike in the list; needs one that is not the test account's
         d.wait("btnContinue")
         d.tap("btnMore")
         d.wait(text="3 h")
@@ -321,7 +319,7 @@ def tour(d, mode, email, password):
         shot("billing")
 
     screen("login and register", login_and_register, signed_in=False)
-    screen("sign in and dashboard", dashboard)
+    screen("sign in and explore", explore)
     screen("rent map", rent)
     screen("hours and billing", hours_and_billing)
     screen("lend", lend)
