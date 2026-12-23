@@ -163,7 +163,11 @@ public class BillingActivity extends AppCompatActivity {
                 BuildConfig.PAYMENT_BASE_URL + "/checkout", body,
                 response -> {
                     Toast.makeText(this, R.string.pay_success, Toast.LENGTH_LONG).show();
-                    startActivity(new Intent(this, TripHistory.class));
+                    startActivities(new Intent[]{
+                            new Intent(this, UserMapsActivity.class)
+                                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                            new Intent(this, BookingConfirmed.class).putExtra("hours", hours)
+                                    .putExtra("amount", getIntent().getStringExtra("title"))});
                     finish();
                 },
                 error -> {

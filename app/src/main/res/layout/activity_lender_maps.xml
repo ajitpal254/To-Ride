@@ -81,4 +81,6 @@
             android:textColor="@color/onSurface" />
     </LinearLayout>
 
+    <include layout="@layout/tabs_bar" />
+
 </LinearLayout>

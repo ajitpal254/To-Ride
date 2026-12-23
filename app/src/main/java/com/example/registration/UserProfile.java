@@ -38,6 +38,7 @@ public class UserProfile extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+        Tabs.setup(this, R.id.tab_profile);
         userimg=findViewById(R.id.userimg);
         bikepic=findViewById(R.id.bikeimg);
         namee=(TextView)findViewById(R.id.txt1);

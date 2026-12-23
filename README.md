@@ -15,7 +15,7 @@ Java, Material 3 (light and dark), Firebase Auth, Realtime Database, Storage and
 
 ## Screens
 
-Login and Register (with phone verification) lead to the Dashboard: **Rent a bike**, **Lend a bike**, **Trip history**, **SOS** and **My profile**. Renting goes Map, Hours, Payment. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars, or report a problem with it.
+Login and Register (with phone verification) lead to four tabs: **Explore**, **Lend**, **Trips** and **Profile**. Explore shows nearby bikes on a map and in a list, and has the **SOS** button. Renting goes Explore, Hours, Payment, Booking confirmed. Trip history lists your paid trips and lets you rate each one once, 1 to 5 stars, or report a problem with it.
 
 When a rider pays, the payment server sends the lender a push notification (no rider details). It needs the server running and the rules deployed. The app asks for notification permission on the Dashboard.
 
@@ -56,7 +56,7 @@ $env:TORIDE_TEST_PASSWORD = "<test account password>"
 python scripts/full_test.py
 ```
 
-It boots the `medium_phone` AVD (`--avd` picks another), installs a debug APK, clears the app's data on the emulator and saves screenshots to `build/full-test/`. `--only unit,rules,server,device` runs a subset. It writes nothing to the database. The billing and rent-marker steps need one listing at the map's start position.
+It boots the `medium_phone` AVD (`--avd` picks another), installs a debug APK, clears the app's data on the emulator and saves screenshots to `build/full-test/`. `--only unit,rules,server,device` runs a subset. It writes nothing to the database. The billing and rent-marker steps need one listing from another account.
 
 Or run the parts yourself:
 

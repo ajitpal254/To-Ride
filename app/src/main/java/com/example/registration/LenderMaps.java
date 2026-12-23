@@ -9,7 +9,6 @@ import androidx.core.app.ActivityCompat;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.Uri;
@@ -67,6 +66,7 @@ public class LenderMaps extends AppCompatActivity {
             }
         });
         setContentView(R.layout.activity_lender_maps);
+        Tabs.setup(this, R.id.tab_lend);
         on=findViewById(R.id.on);
         off=findViewById(R.id.off);
         fauth = FirebaseAuth.getInstance();
@@ -200,9 +200,10 @@ public class LenderMaps extends AppCompatActivity {
                             off.setOnClickListener(new View.OnClickListener() {
                                 @Override
                                 public void onClick(View view) {
-                                    Intent i = new Intent(LenderMaps.this, BillingActivity.class);
-                                    startActivity(i);
-                                    Toast.makeText(LenderMaps.this, "You are Offline...", Toast.LENGTH_SHORT).show();
+                                    FirebaseDatabase.getInstance().getReference("Listings/" + fauth.getCurrentUser().getUid())
+                                            .removeValue().addOnCompleteListener(task -> Toast.makeText(LenderMaps.this,
+                                                    task.isSuccessful() ? R.string.lend_offline : R.string.pay_failed,
+                                                    Toast.LENGTH_SHORT).show());
 
                                 }
                             });
