@@ -2,10 +2,10 @@ const express = require('express');
 const { validHours, priceCents, formatAmount } = require('./price');
 
 /**
- * deps: { gateway: Braintree gateway, verifyIdToken(token) -> {uid}, saveTrip(trip) -> id }
+ * deps: { gateway: Braintree gateway, verifyIdToken(token) -> {uid}, saveTrip(trip) -> id, notifyLender(trip) }
  * Injected so tests run without Braintree or Firebase.
  */
-function createApp({ gateway, verifyIdToken, saveTrip }) {
+function createApp({ gateway, verifyIdToken, saveTrip, notifyLender }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '2kb' }));
@@ -55,10 +55,11 @@ function createApp({ gateway, verifyIdToken, saveTrip }) {
     if (!result.success) return res.status(402).json({ error: 'payment declined' });
 
     try {
-      const tripId = await saveTrip({
-        renterUid: req.user.uid, lenderUid: lender, hours, amount: cents / 100, transactionId: result.transaction.id,
-      });
+      const trip = { renterUid: req.user.uid, lenderUid: lender, hours, amount: cents / 100, transactionId: result.transaction.id };
+      const tripId = await saveTrip(trip);
       res.json({ ok: true, tripId, amount: formatAmount(cents) });
+      // After the response: a failed notification must never fail a paid checkout.
+      Promise.resolve().then(() => notifyLender(trip)).catch((e) => console.error('notify', e.message));
     } catch (e) {
       // Charged but not recorded: surface the transaction id so it can be reconciled.
       console.error('saveTrip failed after charge', result.transaction.id, e.message);

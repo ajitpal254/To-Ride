@@ -151,3 +151,11 @@ test('Reports: text length, extra fields, overwrite and reading are refused', as
   await assertFails(set(ref(db('a'), 'Reports/r4'), { ...report, text: 'Changed my story' }));
   await assertFails(get(ref(db('a'), 'Reports/r4')));
 });
+test('Tokens: owner writes a string; nobody else writes and nobody reads', async () => {
+  await assertSucceeds(set(ref(db('a'), 'Tokens/a'), 'device-token'));
+  await assertFails(get(ref(db('a'), 'Tokens/a')));
+  await assertFails(set(ref(db('b'), 'Tokens/a'), 'x'));
+  await assertFails(set(ref(db(), 'Tokens/a'), 'x'));
+  await assertFails(set(ref(db('a'), 'Tokens/a'), 'x'.repeat(4097)));
+  await assertFails(set(ref(db('a'), 'Tokens/a'), 5));
+});

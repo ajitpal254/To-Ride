@@ -3,7 +3,7 @@
 Small Express app the Android app calls to pay for a rental.
 
 - `GET /token` returns a Braintree client token for the Drop-in UI.
-- `POST /checkout` `{nonce, hours, lender}` prices the rental server-side (`src/price.js`, same formula as `UserTime.price()`), charges Braintree, then writes `Trips/<id>` with the Firebase Admin SDK.
+- `POST /checkout` `{nonce, hours, lender}` prices the rental server-side (`src/price.js`, same formula as `UserTime.price()`), charges Braintree, then writes `Trips/<id>` with the Firebase Admin SDK and sends the lender a push notification (Firebase Cloud Messaging, token from `Tokens/<lender>`).
 - Every call needs `Authorization: Bearer <Firebase ID token>`. The renter is the token's uid; the amount the app shows is never trusted.
 
 The database rules (`firebase/database.rules.json`) let clients read and rate their own trips but not create them, so deploy the rules together with this server.
