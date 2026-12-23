@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lend_title">Lend your bike</string>
+    <string name="lend_status_off">You are offline</string>
+    <string name="lend_status_off_sub">Riders cannot see your bike.</string>
+    <string name="lend_status_on">You are online</string>
+    <string name="lend_status_on_sub">Riders can see your bike.</string>
+    <string name="lend_add_photo">Add a photo of your bike</string>
+    <string name="lend_photo">Bike photo. Tap to change.</string>
+    <string name="lend_area_title">Where riders will see it</string>
+    <string name="lend_area_note">Only an approximate area is shared, never your address.</string>
+    <string name="lend_go_online">Go online</string>
+    <string name="lend_go_offline">Go offline</string>
+    <string name="lend_online">Your bike is now listed.</string>
+    <string name="lend_no_location">Waiting for your location. Turn on location and try again.</string>
+    <string name="lend_failed">Could not update your listing.</string>
+    <string name="lend_photo_failed">Could not upload the photo.</string>
+    <string name="trip_rate_button">Rate</string>
+    <string name="trip_rating_label">Rated %1$d of 5</string>
+    <string name="trips_report">Report a problem with a trip</string>
+    <string name="trips_report_pick">Which trip?</string>
+    <string name="profile_photo">Profile photo</string>
+    <string name="profile_bike">My bike</string>
+    <string name="profile_bike_sub">Photo and listing</string>
+    <string name="profile_notifications">Notifications</string>
+    <string name="profile_notifications_sub">Booking alerts</string>
+    <string name="profile_sos_sub">Emergency call and share location</string>
+    <string name="profile_sign_out">Sign out</string>
+</resources>

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_title">Trip history</string>
     <string name="history_empty">No trips yet. Rent a bike and it shows up here.</string>
     <string name="trip_title" formatted="false">%1$d h · $%2$s</string>
-    <string name="trip_rate">Tap to rate</string>
     <string name="trip_load_failed">Could not load your trips.</string>
     <string name="rate_title">How was your ride?</string>
     <string name="rate_subtitle">You can rate a trip once.</string>

@@ -25,8 +25,13 @@ public class Login extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
         firebaseAuth = FirebaseAuth.getInstance();
+        if (firebaseAuth.getCurrentUser() != null) { // still signed in from last time
+            startActivity(new Intent(this, UserMapsActivity.class));
+            finish();
+            return;
+        }
+        setContentView(R.layout.activity_login);
         btnlog=findViewById(R.id.btnlogin);
         btn=findViewById(R.id.btnsup);
         txtemail=findViewById(R.id.emailtxt);
