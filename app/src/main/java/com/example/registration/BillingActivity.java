@@ -23,6 +23,7 @@ import com.android.volley.toolbox.Volley;
 import com.braintreepayments.api.ClientTokenProvider;
 import com.braintreepayments.api.DropInClient;
 import com.braintreepayments.api.DropInListener;
+import com.braintreepayments.api.DropInRequest;
 import com.braintreepayments.api.DropInResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -102,7 +103,7 @@ public class BillingActivity extends AppCompatActivity {
         });
 
         llHolder.setVisibility(View.VISIBLE);
-        btnPay.setOnClickListener(v -> dropInClient.launchDropIn());
+        btnPay.setOnClickListener(v -> dropInClient.launchDropIn(new DropInRequest()));
     }
 
     /** Release builds must use HTTPS; debug may use the emulator's cleartext loopback. */

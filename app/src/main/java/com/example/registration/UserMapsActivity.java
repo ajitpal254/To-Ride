@@ -21,6 +21,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -101,6 +102,8 @@ public class UserMapsActivity extends FragmentActivity implements OnMapReadyCall
                     Double latitude = item.child("latitude").getValue(Double.class);
                     Double longitude = item.child("longitude").getValue(Double.class);
                     if (latitude == null || longitude == null) continue;
+                    FirebaseUser me = FirebaseAuth.getInstance().getCurrentUser();
+                    if (me != null && me.getUid().equals(item.getKey())) continue; // you cannot rent your own bike
                     Marker m = mmap.addMarker(new MarkerOptions().position(new LatLng(latitude, longitude)).title("Bike nearby"));
                     if (m != null) m.setTag(item.getKey()); // lender uid
                 }
