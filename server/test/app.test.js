@@ -1,22 +1,24 @@
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert');
 const { createApp } = require('../src/app');
+const { bookingMessage } = require('../src/notify');
 const { priceCents, formatAmount, validHours } = require('../src/price');
 
-let server, base, sales, saved, saleResult, saveError;
+let server, base, sales, saved, saleResult, saveError, notified, notifyError;
 const gateway = {
   clientToken: { generate: async () => ({ clientToken: 'tok123' }) },
   transaction: { sale: async (req) => { sales.push(req); return saleResult; } },
 };
 const verifyIdToken = async (t) => { if (t !== 'good') throw new Error('bad'); return { uid: 'renter1' }; };
 const saveTrip = async (trip) => { if (saveError) throw new Error('db down'); saved.push(trip); return 'trip1'; };
+const notifyLender = async (trip) => { if (notifyError) throw new Error('fcm down'); notified.push(trip.lenderUid); };
 
 before(async () => {
-  server = createApp({ gateway, verifyIdToken, saveTrip }).listen(0);
+  server = createApp({ gateway, verifyIdToken, saveTrip, notifyLender }).listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
-beforeEach(() => { sales = []; saved = []; saleResult = { success: true, transaction: { id: 'tx9' } }; saveError = false; });
+beforeEach(() => { sales = []; saved = []; saleResult = { success: true, transaction: { id: 'tx9' } }; saveError = false; notified = []; notifyError = false; });
 
 const post = (body, auth = 'Bearer good') =>
   fetch(base + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth && { Authorization: auth }) }, body: JSON.stringify(body) });
@@ -66,4 +68,22 @@ test('charged but not saved reports the transaction id', async () => {
   const r = await post(ok);
   assert.strictEqual(r.status, 500);
   assert.strictEqual((await r.json()).transactionId, 'tx9');
+});
+test('lender is notified only after a recorded trip', async () => {
+  await post(ok);
+  assert.deepStrictEqual(notified, ['lender1']);
+  saleResult = { success: false };
+  await post(ok);
+  saleResult = { success: true, transaction: { id: 'tx9' } };
+  saveError = true;
+  await post(ok);
+  assert.strictEqual(notified.length, 1);
+});
+test('a failed notification does not fail checkout', async () => {
+  notifyError = true;
+  assert.strictEqual((await post(ok)).status, 200);
+});
+test('booking message has no renter details', () => {
+  assert.strictEqual(bookingMessage('t', 1).notification.body, 'A rider paid for 1 hour.');
+  assert.strictEqual(bookingMessage('t', 2).notification.body, 'A rider paid for 2 hours.');
 });

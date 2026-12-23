@@ -26,6 +26,13 @@
         "$other": { ".validate": false }
       }
     },
+    "Tokens": {
+      // Push token per user. Only the owner writes; only the payment server (Admin SDK) reads.
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4096"
+      }
+    },
     "Trips": {
       // One record per paid rental, written only by the payment server (Admin SDK bypasses rules).
       // The renter can read and rate only their own.

@@ -1,8 +1,11 @@
 package com.example.registration;
 
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.Manifest;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -14,6 +17,12 @@ public class DashBoard extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dash_board);
+        PushService.register(this);
+        // The system asks once and then remembers the answer
+        if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) {
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {})
+                    .launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
         user = findViewById(R.id.user);
         lend=findViewById(R.id.lend);
         rent=findViewById(R.id.rent);

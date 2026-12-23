@@ -213,7 +213,7 @@ def tour(d, mode, email, password):
     shots.mkdir(parents=True, exist_ok=True)
     d.sh("cmd uimode night " + ("yes" if mode == "dark" else "no"))
     d.sh(f"pm clear {PKG}")
-    for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
+    for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"):
         d.sh(f"pm grant {PKG} android.permission.{p}")
     number = [0]
 
