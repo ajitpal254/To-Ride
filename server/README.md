@@ -3,7 +3,7 @@
 Small Express app the Android app calls to pay for a rental.
 
 - `GET /token` returns a Braintree client token for the Drop-in UI.
-- `POST /checkout` `{nonce, hours, lender}` prices the rental server-side (`src/price.js`, same formula as `UserTime.price()`), charges Braintree, then writes `Trips/<id>` with the Firebase Admin SDK and sends the lender a push notification (Firebase Cloud Messaging, token from `Tokens/<lender>`).
+- `POST /checkout` `{nonce, hours, lender, requestId}` prices the rental server-side (`src/price.js`, same formula as `UserTime.price()`), charges Braintree, then writes `Trips/<id>` with the Firebase Admin SDK and sends the lender a push notification (Firebase Cloud Messaging, token from `Tokens/<lender>`).
 - Every call needs `Authorization: Bearer <Firebase ID token>`. The renter is the token's uid; the amount the app shows is never trusted.
 
 The database rules (`firebase/database.rules.json`) let clients read and rate their own trips but not create them, so deploy the rules together with this server.
@@ -24,6 +24,7 @@ Any Node 20+ host works (Render, Fly, Cloud Run, ...): build `npm install`, star
 
 ## Known limits
 
-- No idempotency key: a retried request can charge twice. Add one before real money.
-- No rate limiting.
+- A repeated `requestId` returns the first answer without charging again. These records and the rate limit (30 requests a minute per user) are kept in memory: they reset on restart and are not shared between instances.
+- Requests without a valid token are not rate limited here; do that at the host or proxy.
+- A new Billing screen gets a new `requestId`. After a timeout, check Trip history before paying again.
 - If the charge succeeds but the trip write fails, the response carries the Braintree `transactionId` and the error is logged so it can be reconciled by hand.

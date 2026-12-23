@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.AuthFailureError;
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
@@ -31,6 +32,7 @@ import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
@@ -48,11 +50,14 @@ public class BillingActivity extends AppCompatActivity {
 
     private int hours;
     private String lender;
+    private String requestId; // same for every attempt from this screen, so the server charges once
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_billing);
+        requestId = savedInstanceState != null ? savedInstanceState.getString("requestId") : null;
+        if (requestId == null) requestId = UUID.randomUUID().toString();
         llHolder = findViewById(R.id.llHolder);
         etAmount = findViewById(R.id.etPrice);
         btnPay = findViewById(R.id.btnPay);
@@ -107,10 +112,22 @@ public class BillingActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("requestId", requestId);
+    }
+
+    @Override
     protected void onStart() {
         String dataIntent = getIntent().getStringExtra("title");
         if (etAmount != null) etAmount.setText(dataIntent);
         super.onStart();
+    }
+
+    /** Volley's default resends after 2.5 s; a payment must be sent once and given time. */
+    private static <T> Request<T> noRetry(Request<T> request) {
+        request.setRetryPolicy(new DefaultRetryPolicy(30_000, 0, 1f));
+        return request;
     }
 
     private static Map<String, String> bearer(String idToken) {
@@ -136,11 +153,12 @@ public class BillingActivity extends AppCompatActivity {
             body.put("nonce", nonce);
             body.put("hours", hours);
             body.put("lender", lender);
+            body.put("requestId", requestId);
         } catch (JSONException e) {
             return;
         }
         btnPay.setEnabled(false); // no double charge while a request is in flight
-        withIdToken(idToken -> queue.add(new JsonObjectRequest(Request.Method.POST,
+        withIdToken(idToken -> queue.add(noRetry(new JsonObjectRequest(Request.Method.POST,
                 BuildConfig.PAYMENT_BASE_URL + "/checkout", body,
                 response -> {
                     Toast.makeText(this, R.string.pay_success, Toast.LENGTH_LONG).show();
@@ -157,7 +175,7 @@ public class BillingActivity extends AppCompatActivity {
             public Map<String, String> getHeaders() throws AuthFailureError {
                 return bearer(idToken);
             }
-        }), () -> {
+        })), () -> {
             btnPay.setEnabled(true);
             Toast.makeText(this, R.string.pay_failed, Toast.LENGTH_LONG).show();
         });
