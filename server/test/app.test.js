@@ -3,23 +3,24 @@ const assert = require('node:assert');
 const { randomUUID } = require('node:crypto');
 const { createApp } = require('../src/app');
 const { bookingMessage } = require('../src/notify');
-const { priceCents, formatAmount, validHours } = require('../src/price');
+const { priceCents, formatAmount, validHours, isActive } = require('../src/price');
 
-let server, base, sales, saved, saleResult, saveError, notified, notifyError;
+let server, base, sales, saved, saleResult, saveError, busy, notified, notifyError;
 const gateway = {
   clientToken: { generate: async () => ({ clientToken: 'tok123' }) },
   transaction: { sale: async (req) => { sales.push(req); return saleResult; } },
 };
 const verifyIdToken = async (t) => { if (t !== 'good') throw new Error('bad'); return { uid: 'renter1' }; };
 const saveTrip = async (trip) => { if (saveError) throw new Error('db down'); saved.push(trip); return 'trip1'; };
+const lenderBusy = async () => { await new Promise((r) => setTimeout(r, 50)); if (busy instanceof Error) throw busy; return busy; };
 const notifyLender = async (trip) => { if (notifyError) throw new Error('fcm down'); notified.push(trip.lenderUid); };
 
 before(async () => {
-  server = createApp({ gateway, verifyIdToken, saveTrip, notifyLender, maxPerMinute: 1000 }).listen(0);
+  server = createApp({ gateway, verifyIdToken, saveTrip, lenderBusy, notifyLender, maxPerMinute: 1000 }).listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
-beforeEach(() => { sales = []; saved = []; saleResult = { success: true, transaction: { id: 'tx9' } }; saveError = false; notified = []; notifyError = false; });
+beforeEach(() => { sales = []; saved = []; saleResult = { success: true, transaction: { id: 'tx9' } }; saveError = false; notified = []; notifyError = false; busy = false; });
 
 const post = (body, auth = 'Bearer good') =>
   fetch(base + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth && { Authorization: auth }) }, body: JSON.stringify({ requestId: randomUUID(), ...body }) });
@@ -113,8 +114,29 @@ test('missing or malformed requestId is rejected before any charge', async () =>
   assert.strictEqual(sales.length, 0);
 });
 test('requests over the per-user limit get 429', async () => {
-  const limited = createApp({ gateway, verifyIdToken, saveTrip, notifyLender, maxPerMinute: 2 }).listen(0);
+  const limited = createApp({ gateway, verifyIdToken, saveTrip, lenderBusy, notifyLender, maxPerMinute: 2 }).listen(0);
   const get = async () => (await fetch(`http://127.0.0.1:${limited.address().port}/token`, { headers: { Authorization: 'Bearer good' } })).status;
   assert.deepStrictEqual([await get(), await get(), await get()], [200, 200, 429]);
   limited.close();
+});
+test('a booked bike is not charged, and the same request works once it is free', async () => {
+  const body = { ...ok, requestId: 'same-request-3' };
+  busy = true;
+  assert.strictEqual((await post(body)).status, 409);
+  busy = new Error('db down');
+  assert.strictEqual((await post(body)).status, 502);
+  assert.strictEqual(sales.length, 0);
+  busy = false;
+  assert.strictEqual((await post(body)).status, 200);
+});
+test('two riders booking one bike together pay once', async () => {
+  const [a, b] = await Promise.all([post(ok), post(ok)]);
+  assert.deepStrictEqual([a.status, b.status].sort(), [200, 409]);
+  assert.strictEqual(sales.length, 1);
+});
+test('a trip is active until ended or its hours run out', () => {
+  const trip = { startedAt: 0, hours: 1 };
+  assert.ok(isActive(trip, 3_599_999));
+  assert.ok(!isActive(trip, 3_600_000));
+  assert.ok(!isActive({ ...trip, endedAt: 1 }, 2));
 });

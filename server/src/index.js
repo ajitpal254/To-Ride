@@ -2,6 +2,7 @@ const braintree = require('braintree');
 const admin = require('firebase-admin');
 const { createApp } = require('./app');
 const { bookingMessage } = require('./notify');
+const { isActive } = require('./price');
 
 function need(name) {
   const v = process.env[name];
@@ -28,6 +29,10 @@ const app = createApp({
     const ref = admin.database().ref('Trips').push();
     await ref.set({ ...trip, startedAt: admin.database.ServerValue.TIMESTAMP });
     return ref.key;
+  },
+  async lenderBusy(lenderUid) {
+    const trips = (await admin.database().ref('Trips').orderByChild('lenderUid').equalTo(lenderUid).get()).val();
+    return Object.values(trips || {}).some((t) => isActive(t, Date.now()));
   },
   async notifyLender({ lenderUid, hours }) {
     const token = (await admin.database().ref('Tokens').child(lenderUid).get()).val();

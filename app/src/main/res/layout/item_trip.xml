@@ -35,6 +35,14 @@
         android:textSize="18sp" />
 
     <Button
+        android:id="@+id/btnEnd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:focusable="false"
+        android:text="@string/trip_end"
+        android:visibility="gone" />
+
+    <Button
         android:id="@+id/btnRate"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

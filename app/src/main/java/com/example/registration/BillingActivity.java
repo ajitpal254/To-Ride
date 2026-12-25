@@ -174,7 +174,8 @@ public class BillingActivity extends AppCompatActivity {
                     btnPay.setEnabled(true);
                     int code = error.networkResponse != null ? error.networkResponse.statusCode : 0;
                     Log.d("mylog", "Checkout error " + code + ": " + error);
-                    Toast.makeText(this, code == 402 ? R.string.pay_declined : R.string.pay_failed, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, code == 402 ? R.string.pay_declined
+                            : code == 409 ? R.string.pay_booked : R.string.pay_failed, Toast.LENGTH_LONG).show();
                 }) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {

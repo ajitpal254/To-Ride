@@ -2,10 +2,10 @@ const express = require('express');
 const { validHours, priceCents, formatAmount } = require('./price');
 
 /**
- * deps: { gateway: Braintree gateway, verifyIdToken(token) -> {uid}, saveTrip(trip) -> id, notifyLender(trip) }
+ * deps: { gateway: Braintree gateway, verifyIdToken(token) -> {uid}, saveTrip(trip) -> id, lenderBusy(uid) -> bool, notifyLender(trip) }
  * Injected so tests run without Braintree or Firebase.
  */
-function createApp({ gateway, verifyIdToken, saveTrip, notifyLender, maxPerMinute = 30 }) {
+function createApp({ gateway, verifyIdToken, saveTrip, lenderBusy, notifyLender, maxPerMinute = 30 }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '2kb' }));
@@ -14,6 +14,8 @@ function createApp({ gateway, verifyIdToken, saveTrip, notifyLender, maxPerMinut
   const hits = new Map(); // uid -> requests this minute
   setInterval(() => hits.clear(), 60_000).unref();
   const checkouts = new Map(); // uid:requestId -> Promise<[status, body]>
+
+  const booking = new Set(); // lenders with a checkout in progress, so two riders cannot both pay
 
   // Every route needs a signed-in Firebase user.
   app.use(async (req, res, next) => {
@@ -55,8 +57,8 @@ function createApp({ gateway, verifyIdToken, saveTrip, notifyLender, maxPerMinut
       outcome = charge(req.user.uid, nonce, hours, lender);
       checkouts.set(key, outcome);
       outcome.then(([status]) => {
-        // Nothing was charged on 402 and 502, so those may be tried again.
-        if (status === 402 || status === 502) checkouts.delete(key);
+        // Nothing was charged on 402, 409 and 502, so those may be tried again.
+        if (status === 402 || status === 409 || status === 502) checkouts.delete(key);
         else setTimeout(() => checkouts.delete(key), 24 * 60 * 60 * 1000).unref();
       });
     }
@@ -65,6 +67,21 @@ function createApp({ gateway, verifyIdToken, saveTrip, notifyLender, maxPerMinut
   });
 
   async function charge(renterUid, nonce, hours, lender) {
+    const taken = [409, { error: 'bike already booked' }];
+    if (booking.has(lender)) return taken;
+    booking.add(lender);
+    try {
+      if (await lenderBusy(lender)) return taken;
+      return await sale(renterUid, nonce, hours, lender);
+    } catch (e) {
+      console.error('lenderBusy', e.message);
+      return [502, { error: 'could not check the bike' }];
+    } finally {
+      booking.delete(lender);
+    }
+  }
+
+  async function sale(renterUid, nonce, hours, lender) {
     // The price is computed here; the amount the app shows is never trusted.
     const cents = priceCents(hours);
     let result;
