@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test');
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
-const { ref, set, get, remove, query, orderByChild, equalTo } = require('firebase/database');
+const { ref, set, get, remove, query, orderByChild, equalTo, serverTimestamp } = require('firebase/database');
 const { ref: sref, uploadBytes, getBytes } = require('firebase/storage');
 const fs = require('node:fs');
 
@@ -128,6 +128,17 @@ test('Trips: nobody else can rate, and a missing trip cannot be rated', async ()
   await assertFails(set(ref(db('b'), 'Trips/t3/rating'), 5));
   await assertFails(set(ref(db('l'), 'Trips/t3/rating'), 5));
   await assertFails(set(ref(db('a'), 'Trips/nope/rating'), 5));
+});
+
+test('Trips: only the renter ends a ride, once, at the server time', async () => {
+  await seedTrip('e1');
+  await assertFails(set(ref(db('b'), 'Trips/e1/endedAt'), serverTimestamp()));
+  await assertFails(set(ref(db('l'), 'Trips/e1/endedAt'), serverTimestamp()));
+  await assertFails(set(ref(db('a'), 'Trips/e1/endedAt'), 1700000000000));
+  await assertFails(set(ref(db('a'), 'Trips/nope/endedAt'), serverTimestamp()));
+  await assertSucceeds(set(ref(db('a'), 'Trips/e1/endedAt'), serverTimestamp()));
+  await assertFails(set(ref(db('a'), 'Trips/e1/endedAt'), serverTimestamp()));
+  await assertFails(remove(ref(db('a'), 'Trips/e1/endedAt')));
 });
 
 const report = { renterUid: 'a', tripId: 'r-trip', text: 'The brake was loose.', createdAt: 1700000000000 };

@@ -26,6 +26,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserInfo;
 
@@ -50,6 +51,8 @@ public class Login extends AppCompatActivity {
         txtpassword=findViewById(R.id.passtxt);
 
         findViewById(R.id.btnGoogle).setOnClickListener(v -> signInWithGoogle(v));
+
+        findViewById(R.id.btnForgot).setOnClickListener(v -> resetPassword());
 
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -87,6 +90,19 @@ public class Login extends AppCompatActivity {
                 });
             }
         } );
+    }
+
+    private void resetPassword() {
+        String email = txtemail.getText().toString().trim();
+        if (email.isEmpty()) {
+            Toast.makeText(this, R.string.forgot_need_email, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // Same message whether or not the account exists, so emails cannot be probed.
+        firebaseAuth.sendPasswordResetEmail(email).addOnCompleteListener(this, task -> {
+            boolean ok = task.isSuccessful() || task.getException() instanceof FirebaseAuthInvalidUserException;
+            Toast.makeText(this, ok ? R.string.forgot_sent : R.string.forgot_failed, Toast.LENGTH_LONG).show();
+        });
     }
 
     /** Google accounts go through CompleteProfile, which passes straight on when a phone number is saved. */

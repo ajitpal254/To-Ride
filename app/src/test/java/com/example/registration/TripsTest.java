@@ -30,4 +30,11 @@ public class TripsTest {
         assertTrue(Trips.validReportText("x".repeat(500)));
         assertFalse(Trips.validReportText("x".repeat(501)));
     }
+
+    @Test
+    public void rideIsActiveUntilEndedOrExpired() {
+        assertTrue(Trips.active(0, 1, false, 3_599_999));
+        assertFalse(Trips.active(0, 1, false, 3_600_000));
+        assertFalse(Trips.active(0, 1, true, 1));
+    }
 }

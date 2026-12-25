@@ -26,4 +26,13 @@
     <string name="profile_notifications_sub">Booking alerts</string>
     <string name="profile_sos_sub">Emergency call and share location</string>
     <string name="profile_sign_out">Sign out</string>
+    <string name="trip_end">End ride</string>
+    <string name="trip_end_title">End this ride?</string>
+    <string name="trip_end_message">Do this after you have returned the bike. It cannot be undone, and no money is refunded for unused time.</string>
+    <string name="trip_end_failed">Could not end the ride.</string>
+    <string name="pay_booked">This bike is already booked. You were not charged.</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="forgot_need_email">Enter your email above first.</string>
+    <string name="forgot_sent">If that email has an account, a reset link is on its way.</string>
+    <string name="forgot_failed">Could not send the reset email.</string>
 </resources>

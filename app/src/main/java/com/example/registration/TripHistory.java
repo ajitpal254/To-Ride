@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +20,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
@@ -35,6 +37,11 @@ public class TripHistory extends AppCompatActivity {
         double amount;
         long startedAt;
         int rating; // 0 = not rated
+        boolean ended;
+
+        boolean active() {
+            return Trips.active(startedAt, hours, ended, System.currentTimeMillis());
+        }
     }
 
     private final List<Trip> trips = new ArrayList<>();
@@ -64,21 +71,38 @@ public class TripHistory extends AppCompatActivity {
                 stars.setContentDescription(getString(R.string.trip_rating_label, t.rating));
                 stars.setVisibility(t.rating > 0 ? View.VISIBLE : View.GONE);
                 View rate = row.findViewById(R.id.btnRate);
-                rate.setVisibility(t.rating > 0 ? View.GONE : View.VISIBLE);
+                rate.setVisibility(t.rating > 0 || t.active() ? View.GONE : View.VISIBLE);
                 rate.setOnClickListener(v -> rate(t));
+                View end = row.findViewById(R.id.btnEnd);
+                end.setVisibility(t.active() ? View.VISIBLE : View.GONE);
+                end.setOnClickListener(v -> confirmEnd(t));
                 return row;
             }
         };
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, v, pos, id) -> {
             Trip t = trips.get(pos);
-            if (t.rating == 0) rate(t);
+            if (t.rating == 0 && !t.active()) rate(t);
         });
         findViewById(R.id.btnReportTrip).setOnClickListener(v -> pickTripToReport());
     }
 
     private void rate(Trip t) {
         startActivity(new Intent(this, RateTrip.class).putExtra("tripId", t.id));
+    }
+
+    private void confirmEnd(Trip t) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.trip_end_title)
+                .setMessage(R.string.trip_end_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.trip_end, (d, w) -> FirebaseDatabase.getInstance()
+                        .getReference("Trips").child(t.id).child("endedAt")
+                        .setValue(ServerValue.TIMESTAMP)
+                        .addOnSuccessListener(this, done -> load())
+                        .addOnFailureListener(this, e ->
+                                Toast.makeText(this, R.string.trip_end_failed, Toast.LENGTH_LONG).show()))
+                .show();
     }
 
     private void pickTripToReport() {
@@ -126,6 +150,7 @@ public class TripHistory extends AppCompatActivity {
                             t.amount = a;
                             t.startedAt = s;
                             t.rating = r == null ? 0 : r.intValue();
+                            t.ended = item.hasChild("endedAt");
                             trips.add(t);
                         }
                         Collections.sort(trips, (x, y) -> Long.compare(y.startedAt, x.startedAt));

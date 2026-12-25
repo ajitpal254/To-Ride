@@ -14,4 +14,9 @@ function formatAmount(cents) {
   return (cents / 100).toFixed(2);
 }
 
-module.exports = { validHours, priceCents, formatAmount };
+/** A trip holds the bike until the renter ends it or the paid hours run out. */
+function isActive(trip, now) {
+  return !trip.endedAt && now < trip.startedAt + trip.hours * 3_600_000;
+}
+
+module.exports = { validHours, isActive, priceCents, formatAmount };

@@ -36,7 +36,7 @@
     "Trips": {
       // One record per paid rental, written only by the payment server (Admin SDK bypasses rules).
       // The renter can read and rate only their own.
-      ".indexOn": ["renterUid"],
+      ".indexOn": ["renterUid", "lenderUid"],
       ".read": "auth != null && query.orderByChild === 'renterUid' && query.equalTo === auth.uid",
       "$tripId": {
         ".read": "auth != null && data.child('renterUid').val() === auth.uid",
@@ -48,6 +48,11 @@
         "amount": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000" },
         "startedAt": { ".validate": "newData.isNumber()" },
         "transactionId": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        // Ended once, by the renter, stamped with the server time. Frees the bike.
+        "endedAt": {
+          ".write": "auth != null && !data.exists() && data.parent().child('renterUid').val() === auth.uid",
+          ".validate": "newData.val() === now"
+        },
         // Rated once, by the renter, 1-5 stars.
         "rating": {
           ".write": "auth != null && !data.exists() && data.parent().child('renterUid').val() === auth.uid",
