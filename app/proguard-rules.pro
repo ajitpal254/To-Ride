@@ -23,3 +23,7 @@
 -keepclassmembers class com.example.registration.UserHelperClass { *; }
 -keepclassmembers class com.example.registration.User { *; }
 -keepclassmembers class com.example.registration.data.** { *; }
+
+# Credential Manager loads its Play Services provider by reflection
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

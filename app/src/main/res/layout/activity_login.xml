@@ -76,5 +76,14 @@
             android:layout_marginTop="12dp"
             android:text="Sign-Up"
             android:textColor="@color/onSurface" />
+
+        <Button
+            android:id="@+id/btnGoogle"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/google_continue"
+            android:textColor="@color/onSurface" />
     </LinearLayout>
 </ScrollView>
