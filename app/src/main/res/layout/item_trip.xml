@@ -2,9 +2,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:gravity="center_vertical"
+    android:minHeight="76dp"
     android:orientation="horizontal"
-    android:paddingTop="14dp"
-    android:paddingBottom="14dp">
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -17,22 +19,25 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/onSurface"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvTripDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/onSurfaceMuted"
-            android:textSize="14sp" />
+            style="@style/RowNote" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/tvTripRating"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
         android:textColor="@color/onSurface"
-        android:textSize="16sp" />
+        android:textSize="18sp" />
+
+    <Button
+        android:id="@+id/btnRate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:focusable="false"
+        android:text="@string/trip_rate_button" />
 </LinearLayout>

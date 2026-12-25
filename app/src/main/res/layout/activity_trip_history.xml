@@ -11,16 +11,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="@string/history_title"
-            android:textColor="@color/onSurface"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            style="@style/ScreenTitle"
+            android:text="@string/tab_trips" />
 
         <TextView
             android:id="@+id/tvEmpty"
@@ -36,8 +31,17 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:divider="@color/outline"
-            android:dividerHeight="1dp" />
+            android:divider="@android:color/transparent"
+            android:dividerHeight="12dp" />
+
+        <Button
+            android:id="@+id/btnReportTrip"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/trips_report"
+            android:textColor="@color/onSurface"
+            android:visibility="gone" />
     </LinearLayout>
 
     <include layout="@layout/tabs_bar" />

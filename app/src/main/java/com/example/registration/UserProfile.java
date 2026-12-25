@@ -1,127 +1,77 @@
 package com.example.registration;
 
-import android.graphics.Bitmap;
+import android.content.Intent;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
-import com.google.firebase.storage.FileDownloadTask;
 import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 
-import java.io.File;
-import java.io.IOException;
-
+/** The Profile tab. */
 public class UserProfile extends AppCompatActivity {
-
-    TextView markertxt,namee,numbr;
-    ImageView userimg, bikepic;
-    private StorageReference StorageReference;
-    private com.google.firebase.storage.StorageReference bikeStorageReference;
-    FirebaseAuth fauth;
-    DatabaseReference ref,refn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_profile);
         Tabs.setup(this, R.id.tab_profile);
-        userimg=findViewById(R.id.userimg);
-        bikepic=findViewById(R.id.bikeimg);
-        namee=(TextView)findViewById(R.id.txt1);
-        numbr=(TextView)findViewById(R.id.txt2);
-
-        fauth = FirebaseAuth.getInstance();
-        bikeStorageReference= FirebaseStorage.getInstance().getReference().child("users/"+fauth.getCurrentUser().getUid()+"/BikeLending.jpg");
-        StorageReference =FirebaseStorage.getInstance().getReference().child("users/"+fauth.getCurrentUser().getUid()+"/profile.jpg");
-        // final StorageReference fileRef = StorageReference.child("profile.jpg");
-
-        try {
-            final File localFile = File.createTempFile("profile", "jpg");
-            StorageReference.getFile(localFile)
-                    .addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
-                        @Override
-                        public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
-                            Toast.makeText(UserProfile.this, "Working...", Toast.LENGTH_SHORT).show();
-                            Bitmap bitmap=BitmapFactory.decodeFile(localFile.getAbsolutePath());
-                            userimg.setImageBitmap(bitmap);
-                        }
-                    }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    Toast.makeText(UserProfile.this, "Failed", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-
-        try {
-            final File localFile = File.createTempFile("profile", "jpg");
-            bikeStorageReference.getFile(localFile)
-                    .addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
-                        @Override
-                        public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
-                            Toast.makeText(UserProfile.this, "Working...", Toast.LENGTH_SHORT).show();
-                            Bitmap bitmap= BitmapFactory.decodeFile(localFile.getAbsolutePath());
-                            bikepic.setImageBitmap(bitmap);
-                        }
-                    }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    Toast.makeText(UserProfile.this, "Failed", Toast.LENGTH_SHORT).show();
-                }
-            });
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        ref= FirebaseDatabase.getInstance().getReference().child("Users/"+fauth.getCurrentUser().getUid()+"/phoneNo");
-        ref.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                Object raw = dataSnapshot.getValue();
-                if (raw == null) return; // profile node missing for this user
-                String numb = raw.toString();
-                numbr.setText(numb);
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-
-            }
+        findViewById(R.id.rowBike).setOnClickListener(v -> {
+            startActivity(new Intent(this, LenderMaps.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            finish();
         });
+        findViewById(R.id.rowNotifications).setOnClickListener(v -> openNotificationSettings());
+        findViewById(R.id.rowSos).setOnClickListener(v -> startActivity(new Intent(this, SosActivity.class)));
+        findViewById(R.id.btnSignOut).setOnClickListener(v -> signOut(user.getUid()));
 
-        refn= FirebaseDatabase.getInstance().getReference().child("Users/"+fauth.getCurrentUser().getUid()+"/name");
-        refn.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                Object raw = dataSnapshot.getValue();
-                if (raw == null) return; // profile node missing for this user
-                String name = raw.toString();
-                namee.setText(name);
-            }
+        ImageView avatar = findViewById(R.id.userimg);
+        FirebaseStorage.getInstance().getReference("users/" + user.getUid() + "/profile.jpg")
+                .getBytes(5 * 1024 * 1024)
+                .addOnSuccessListener(this, bytes -> // no photo yet keeps the placeholder
+                        avatar.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.length)));
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
+        FirebaseDatabase.getInstance().getReference("Users/" + user.getUid())
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        ((TextView) findViewById(R.id.txt1)).setText(snapshot.child("name").getValue(String.class));
+                        ((TextView) findViewById(R.id.txt2)).setText(snapshot.child("phoneNo").getValue(String.class));
+                    }
 
-            }
-        });
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                });
+    }
+
+    private void openNotificationSettings() {
+        startActivity(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+    }
+
+    private void signOut(String uid) {
+        // Drop this device's push token first, while still signed in, so it stops getting booking alerts.
+        FirebaseDatabase.getInstance().getReference("Tokens").child(uid).removeValue();
+        FirebaseAuth.getInstance().signOut();
+        startActivity(new Intent(this, Login.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 }

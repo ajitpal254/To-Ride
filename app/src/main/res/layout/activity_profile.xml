@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
@@ -11,57 +10,127 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_weight="1">
 
-    <LinearLayout
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                style="@style/ScreenTitle"
+                android:text="@string/tab_profile" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/userimg"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_photo"
+                    android:contentDescription="@string/profile_photo"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                    app:srcCompat="@drawable/ic_avatar" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txt1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/onSurface"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txt2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/onSurfaceMuted"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowBike"
+                    style="@style/ProfileRow">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/profile_bike" />
+
+                    <TextView
+                        style="@style/RowNote"
+                        android:text="@string/profile_bike_sub" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/outline" />
+
+                <LinearLayout
+                    android:id="@+id/rowNotifications"
+                    style="@style/ProfileRow">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/profile_notifications" />
+
+                    <TextView
+                        style="@style/RowNote"
+                        android:text="@string/profile_notifications_sub" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/outline" />
+
+                <LinearLayout
+                    android:id="@+id/rowSos"
+                    style="@style/ProfileRow">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="@string/dash_sos"
+                        android:textColor="@color/danger" />
+
+                    <TextView
+                        style="@style/RowNote"
+                        android:text="@string/profile_sos_sub" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btnSignOut"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <ImageView
-            android:id="@+id/userimg"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_gravity="center_horizontal"
-            android:contentDescription="Profile photo"
-            android:scaleType="centerCrop"
-            app:srcCompat="@drawable/ic_bike_24" />
-
-        <TextView
-            android:id="@+id/txt1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            tools:text="TextView"
-            android:textColor="@color/onSurface"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txt2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            tools:text="TextView"
-            android:textColor="@color/onSurfaceMuted"
-            android:textSize="16sp" />
-
-        <ImageView
-            android:id="@+id/bikeimg"
-            android:layout_width="match_parent"
-            android:layout_height="170dp"
-            android:layout_marginTop="24dp"
-            android:background="@color/colorPrimary"
-            android:contentDescription="Bike photo"
-            android:padding="24dp"
-            android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_bike_24"
-            app:tint="@color/onPrimary" />
-    </LinearLayout>
-</ScrollView>
+        android:text="@string/profile_sign_out"
+        android:textColor="@color/onSurface" />
 
     <include layout="@layout/tabs_bar" />
 </LinearLayout>

@@ -13,6 +13,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -58,16 +59,40 @@ public class TripHistory extends AppCompatActivity {
                         getString(R.string.trip_title, (int) t.hours, String.format(Locale.US, "%.2f", t.amount)));
                 ((TextView) row.findViewById(R.id.tvTripDate)).setText(
                         DateFormat.getMediumDateFormat(getContext()).format(new Date(t.startedAt)));
-                ((TextView) row.findViewById(R.id.tvTripRating)).setText(
-                        t.rating > 0 ? Trips.stars(t.rating) : getString(R.string.trip_rate));
+                TextView stars = row.findViewById(R.id.tvTripRating);
+                stars.setText(Trips.stars(t.rating));
+                stars.setContentDescription(getString(R.string.trip_rating_label, t.rating));
+                stars.setVisibility(t.rating > 0 ? View.VISIBLE : View.GONE);
+                View rate = row.findViewById(R.id.btnRate);
+                rate.setVisibility(t.rating > 0 ? View.GONE : View.VISIBLE);
+                rate.setOnClickListener(v -> rate(t));
                 return row;
             }
         };
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, v, pos, id) -> {
             Trip t = trips.get(pos);
-            if (t.rating == 0) startActivity(new Intent(this, RateTrip.class).putExtra("tripId", t.id));
+            if (t.rating == 0) rate(t);
         });
+        findViewById(R.id.btnReportTrip).setOnClickListener(v -> pickTripToReport());
+    }
+
+    private void rate(Trip t) {
+        startActivity(new Intent(this, RateTrip.class).putExtra("tripId", t.id));
+    }
+
+    private void pickTripToReport() {
+        CharSequence[] labels = new CharSequence[trips.size()];
+        for (int i = 0; i < labels.length; i++) {
+            Trip t = trips.get(i);
+            labels[i] = getString(R.string.trip_title, (int) t.hours, String.format(Locale.US, "%.2f", t.amount))
+                    + ", " + DateFormat.getMediumDateFormat(this).format(new Date(t.startedAt));
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.trips_report_pick)
+                .setItems(labels, (d, i) -> startActivity(
+                        new Intent(this, ReportTrip.class).putExtra("tripId", trips.get(i).id)))
+                .show();
     }
 
     @Override
@@ -106,6 +131,7 @@ public class TripHistory extends AppCompatActivity {
                         Collections.sort(trips, (x, y) -> Long.compare(y.startedAt, x.startedAt));
                         adapter.notifyDataSetChanged();
                         empty.setVisibility(trips.isEmpty() ? View.VISIBLE : View.GONE);
+                        findViewById(R.id.btnReportTrip).setVisibility(trips.isEmpty() ? View.GONE : View.VISIBLE);
                     }
 
                     @Override
